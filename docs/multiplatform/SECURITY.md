@@ -36,7 +36,7 @@ Enforce a restrictive content security policy appropriate to each platform. Do n
 
 Tauri capabilities and mobile plugin permissions must follow least privilege. Validate all native bridge inputs. Restrict backend communication to approved destinations and prevent credential forwarding to unrelated origins.
 
-Do not enable cleartext networking or disable TLS certificate validation in release builds.
+Do not enable cleartext networking or disable TLS certificate validation in release builds. First-party production transport requires TLS 1.3 and hybrid X25519MLKEM768 key exchange at ingress. Native device compatibility must be established before release. See the [post-quantum security policy](../POST_QUANTUM_SECURITY.md) for enforcement boundaries and acceptance requirements.
 
 ## 5. Location privacy
 

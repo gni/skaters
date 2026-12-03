@@ -94,9 +94,9 @@ internal final class RideDatabase {
                 reason = parsed
             }
             let updatedAt = try row.integer(4)
-            let title = try row.text(5)
+            let title = try database.cipher.open(rideId, "title", row.text(5))
             let revision = try row.integer(6)
-            let frozen: String? = row.isNull(7) ? nil : try row.text(7)
+            let frozen: String? = row.isNull(7) ? nil : try database.cipher.open(rideId, "frozen", row.text(7))
             try RideUpload.validateTitle(title)
             guard startedAt > 0, updatedAt >= startedAt, revision >= 0, revision <= 9007199254740991,
                   (stoppedAt == nil) == (reason == nil),
@@ -111,11 +111,10 @@ internal final class RideDatabase {
 
     private func points(_ header: Header) throws -> [RidePoint] {
         let rows = try database.query("""
-            SELECT sequence, latitude, longitude, accuracy, recorded_at FROM ride_points
+            SELECT sequence, encrypted_point, recorded_at FROM ride_points
             WHERE ride_id = ? ORDER BY sequence LIMIT \(RideTrackValidation.maximumPoints + 1)
             """, [.text(header.rideId)]) { row -> (Int64, RidePoint) in
-            let point = RidePoint(latitude: try row.real(1), longitude: try row.real(2),
-                                  accuracy: try row.real(3), recordedAt: try row.integer(4))
+            let point = try database.cipher.openPoint(header.rideId, row.integer(0), row.integer(2), row.text(1))
             guard point.isValid else { throw RideStorageError.invalidDraft }
             return (try row.integer(0), point)
         }
@@ -183,7 +182,7 @@ internal final class RideDatabase {
                     let startedAt = try row.integer(1)
                     let stoppedAt = row.isNull(2) ? nil : try row.integer(2)
                     let revision = try row.integer(3)
-                    let title = try row.text(4)
+                    let title = try database.cipher.open(rideId, "title", row.text(4))
                     let uploadFrozen = try row.integer(5) == 1
                     let pointCount = try row.integer(6)
                     try RideUpload.validateTitle(title)
@@ -205,7 +204,7 @@ internal final class RideDatabase {
                 switch versions {
                 case [1]:
                     canStart = active.isEmpty && drafts.isEmpty
-                case [2]:
+                case [2], [3]:
                     let counts = try database.query("SELECT COUNT(*) FROM ride_drafts") { try $0.integer(0) }
                     guard counts.count == 1, let count = counts.first else { throw RideStorageError.invalidDraft }
                     canStart = active.isEmpty && drafts.count < 10 && count < 100
@@ -234,9 +233,9 @@ internal final class RideDatabase {
                 let now = try rideNowMilliseconds()
                 let rideId = UUID().uuidString.lowercased()
                 let changed = try database.execute("""
-                    INSERT INTO ride_drafts (ride_id, credential_scope, owner_account_uuid, state, started_at, updated_at)
-                    VALUES (?, ?, ?, 'recording', ?, ?)
-                    """, [.text(rideId)] + scope(owner) + [.integer(now), .integer(now)])
+                    INSERT INTO ride_drafts (ride_id, credential_scope, owner_account_uuid, state, started_at, updated_at, title)
+                    VALUES (?, ?, ?, 'recording', ?, ?, ?)
+                    """, [.text(rideId)] + scope(owner) + [.integer(now), .integer(now), .text(database.cipher.seal(rideId, "title", ""))])
                 guard changed == 1, let current = try header(owner, rideId: rideId) else { throw RideStorageError.conflict }
                 return try snapshot(current)
             }
@@ -278,10 +277,10 @@ internal final class RideDatabase {
                     return .rejectedSample
                 }
                 let inserted = try database.execute("""
-                    INSERT INTO ride_points (ride_id, sequence, latitude, longitude, accuracy, recorded_at)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                    """, [.text(rideId), .integer(Int64(track.points.count)), .real(point.latitude),
-                          .real(point.longitude), .real(point.accuracy), .integer(point.recordedAt)])
+                    INSERT INTO ride_points (ride_id, sequence, encrypted_point, recorded_at)
+                    VALUES (?, ?, ?, ?)
+                    """, [.text(rideId), .integer(Int64(track.points.count)),
+                          .text(database.cipher.sealPoint(rideId, Int64(track.points.count), point)), .integer(point.recordedAt)])
                 guard inserted == 1 else { throw RideStorageError.conflict }
                 let revision = try nextRevision(current.revision)
                 let limit = track.points.count + 1 == RideTrackValidation.maximumPoints
@@ -356,7 +355,7 @@ internal final class RideDatabase {
                     UPDATE ride_drafts SET title = ?, frozen_payload = ?, revision = ?, updated_at = ?
                     WHERE ride_id = ? AND credential_scope = ? AND owner_account_uuid = ? AND revision = ?
                     AND state = 'stopped' AND frozen_payload IS NULL
-                    """, [.text(title), .text(payload), .integer(next), .integer(updated)] + match(owner, rideId, revision))
+                    """, [.text(database.cipher.seal(rideId, "title", title)), .text(database.cipher.seal(rideId, "frozen", payload)), .integer(next), .integer(updated)] + match(owner, rideId, revision))
                 guard changed == 1 else { throw RideStorageError.conflict }
                 return FrozenRideUpload(rideId: rideId, revision: next, body: payload)
             }

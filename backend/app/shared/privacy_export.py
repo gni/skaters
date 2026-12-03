@@ -5,6 +5,7 @@ bridge without increasing its general response-size allowance.
 """
 
 import json
+from collections.abc import Callable
 from datetime import UTC, datetime
 
 from fastapi import HTTPException
@@ -38,12 +39,15 @@ class ExportBudget:
         self.bytes = 0
         self.rows = 0
 
-    async def collect(self, session: AsyncSession, statement) -> list[dict]:
+    async def collect(self, session: AsyncSession, statement, *, transform: Callable[[dict], dict] | None = None) -> list[dict]:
         records = []
         result = await session.stream(statement.execution_options(yield_per=100))
         try:
             async for row in result.mappings():
-                record = encode_export(dict(row))
+                record = dict(row)
+                if transform is not None:
+                    record = transform(record)
+                record = encode_export(record)
                 self.rows += 1
                 self.bytes += len(export_json(record)) + 1
                 if self.rows > MAX_EXPORT_ROWS or self.bytes > MAX_EXPORT_BYTES:

@@ -13,9 +13,10 @@ import java.util.UUID
 internal class RideDatabase private constructor(
     private val database: SQLiteDatabase,
     private val ownership: ProcessOwnership,
+    private val cipher: RideDataCipher,
 ) : Closeable {
     companion object {
-        private const val VERSION = 2
+        private const val VERSION = 3
         private const val SCHEMA_ASSET = "skaters/recording/schema-v1.sql"
         private const val MIGRATION_ASSET = "skaters/recording/migrate-v1-v2.sql"
 
@@ -43,8 +44,10 @@ internal class RideDatabase private constructor(
                 database.setForeignKeyConstraintsEnabled(true)
                 database.execSQL("PRAGMA synchronous=FULL")
                 check(scalar(database, "PRAGMA synchronous") == 2L) { "Recording durability configuration unavailable" }
-                migrate(context, database)
-                return RideDatabase(database, ownership)
+                val cipher = RideDataCipher.open(allowCreate = database.version < 3)
+                database.execSQL("PRAGMA secure_delete=ON")
+                migrate(context, database, cipher)
+                return RideDatabase(database, ownership, cipher)
             } catch (error: Exception) {
                 database.close()
                 throw error
@@ -66,13 +69,13 @@ internal class RideDatabase private constructor(
                 result
             }
 
-        private fun validateColumns(database: SQLiteDatabase) {
+        private fun validateColumns(database: SQLiteDatabase, encrypted: Boolean = false) {
             check(columns(database, "ride_drafts") == listOf(
                 "ride_id", "credential_scope", "owner_account_uuid", "state", "started_at",
                 "stopped_at", "stop_reason", "updated_at", "title", "frozen_payload", "revision",
             )) { "Unsupported recording draft schema" }
             check(columns(database, "ride_points") == listOf(
-                "ride_id", "sequence", "latitude", "longitude", "accuracy", "recorded_at",
+                *(if (encrypted) arrayOf("ride_id", "sequence", "encrypted_point", "recorded_at") else arrayOf("ride_id", "sequence", "latitude", "longitude", "accuracy", "recorded_at")),
             )) { "Unsupported recording point schema" }
         }
 
@@ -94,7 +97,7 @@ internal class RideDatabase private constructor(
             }
         }
 
-        private fun migrate(context: Context, database: SQLiteDatabase) {
+        private fun migrate(context: Context, database: SQLiteDatabase, cipher: RideDataCipher) {
             database.beginTransaction()
             try {
                 val version = database.version
@@ -106,8 +109,8 @@ internal class RideDatabase private constructor(
                     check(!hasObjects) { "Unrecognized recording database" }
                     executeResource(context, database, SCHEMA_ASSET, 6)
                 }
-                validateColumns(database)
-                if (version < VERSION) {
+                validateColumns(database, encrypted = version == 3)
+                if (version < 2) {
                     validateReferences(database)
                     check(scalar(database, "SELECT COUNT(*) FROM (SELECT 1 FROM ride_drafts GROUP BY credential_scope, owner_account_uuid HAVING COUNT(*) > 1)") == 0L) {
                         "Unexpected version-1 recording inventory"
@@ -121,6 +124,8 @@ internal class RideDatabase private constructor(
                         "Recording migration changed stored record counts"
                     }
                 }
+                if (version < 3) migrateEncryption(context, database, cipher)
+                validateColumns(database, encrypted = true)
                 validateReferences(database)
                 check(scalar(database, "SELECT COUNT(*) FROM ride_drafts WHERE state = 'recording'") <= 1L) {
                     "Unexpected active recording inventory"
@@ -136,6 +141,30 @@ internal class RideDatabase private constructor(
             } finally {
                 database.endTransaction()
             }
+        }
+
+        private fun migrateEncryption(context: Context, database: SQLiteDatabase, cipher: RideDataCipher) {
+            val drafts = scalar(database, "SELECT COUNT(*) FROM ride_drafts")
+            val points = scalar(database, "SELECT COUNT(*) FROM ride_points")
+            check(drafts <= 100 && points <= 500000) { "Unexpected recording inventory" }
+            executeResource(context, database, "skaters/recording/migrate-v2-v3-prepare.sql", 2)
+            database.rawQuery("SELECT ride_id, title, frozen_payload FROM ride_drafts ORDER BY ride_id", null).use { rows ->
+                while (rows.moveToNext()) {
+                    val id = canonicalRideUuid(rows.getString(0))
+                    val title = cipher.seal(id, "title", rows.getString(1))
+                    val frozen = if (rows.isNull(2)) null else cipher.seal(id, "frozen", rows.getString(2))
+                    database.execSQL("INSERT INTO ride_drafts_v3 (ride_id, credential_scope, owner_account_uuid, state, started_at, stopped_at, stop_reason, updated_at, title, frozen_payload, revision) SELECT ride_id, credential_scope, owner_account_uuid, state, started_at, stopped_at, stop_reason, updated_at, ?, ?, revision FROM ride_drafts WHERE ride_id = ?", arrayOf<Any?>(title, frozen, id))
+                    database.rawQuery("SELECT sequence, latitude, longitude, accuracy, recorded_at FROM ride_points WHERE ride_id = ? ORDER BY sequence", arrayOf(id)).use { path ->
+                        while (path.moveToNext()) {
+                            val sequence = path.getInt(0)
+                            val point = RidePoint(path.getDouble(1), path.getDouble(2), path.getDouble(3), path.getLong(4))
+                            database.execSQL("INSERT INTO ride_points_v3 (ride_id, sequence, encrypted_point, recorded_at) VALUES (?, ?, ?, ?)", arrayOf<Any>(id, sequence, cipher.sealPoint(id, sequence, point), point.recordedAt))
+                        }
+                    }
+                }
+            }
+            executeResource(context, database, "skaters/recording/migrate-v2-v3-finish.sql", 10)
+            check(scalar(database, "SELECT COUNT(*) FROM ride_drafts") == drafts && scalar(database, "SELECT COUNT(*) FROM ride_points") == points) { "Recording encryption migration changed record counts" }
         }
     }
 
@@ -210,9 +239,9 @@ internal class RideDatabase private constructor(
             if (cursor.isNull(2)) null else cursor.getLong(2),
             if (cursor.isNull(3)) null else RideStopReason.entries.single { it.storedValue == cursor.getString(3) },
             cursor.getLong(4),
-            cursor.getString(5),
+            cipher.open(cursor.getString(0), "title", cursor.getString(5)),
             cursor.getLong(6),
-            if (cursor.isNull(7)) null else cursor.getString(7),
+            if (cursor.isNull(7)) null else cipher.open(cursor.getString(0), "frozen", cursor.getString(7)),
         )
         check(!cursor.moveToNext()) { "Unexpected duplicate recording drafts" }
         check(result.startedAt > 0 && result.updatedAt >= result.startedAt &&
@@ -225,7 +254,7 @@ internal class RideDatabase private constructor(
     }
 
     private fun points(rideId: String): MutableList<RidePoint> = database.rawQuery(
-        "SELECT sequence, latitude, longitude, accuracy, recorded_at FROM ride_points WHERE ride_id = ? ORDER BY sequence LIMIT ${RideTrackValidation.MAX_POINTS + 1}",
+        "SELECT sequence, encrypted_point, recorded_at FROM ride_points WHERE ride_id = ? ORDER BY sequence LIMIT ${RideTrackValidation.MAX_POINTS + 1}",
         arrayOf(rideId),
     ).use { cursor ->
         val result = mutableListOf<RidePoint>()
@@ -233,7 +262,7 @@ internal class RideDatabase private constructor(
             check(result.size < RideTrackValidation.MAX_POINTS && cursor.getInt(0) == result.size) {
                 "Invalid stored recording sequence"
             }
-            val point = RidePoint(cursor.getDouble(1), cursor.getDouble(2), cursor.getDouble(3), cursor.getLong(4))
+            val point = cipher.openPoint(rideId, cursor.getInt(0), cursor.getLong(2), cursor.getString(1))
             check(point.isValid() && (result.lastOrNull()?.recordedAt ?: 0L) < point.recordedAt) {
                 "Invalid stored recording point"
             }
@@ -283,7 +312,7 @@ internal class RideDatabase private constructor(
                     cursor.getLong(1),
                     if (cursor.isNull(2)) null else cursor.getLong(2),
                     cursor.getLong(3),
-                    cursor.getString(4),
+                    cipher.open(cursor.getString(0), "title", cursor.getString(4)),
                     cursor.getInt(5) == 1,
                     cursor.getInt(6),
                 )
@@ -300,7 +329,7 @@ internal class RideDatabase private constructor(
         val active = database.rawQuery("SELECT 1 FROM ride_drafts WHERE state = 'recording' LIMIT 1", null).use { it.moveToFirst() }
         val canStart = when (database.version) {
             1 -> !active && drafts.isEmpty()
-            2 -> !active && drafts.size < 10 && database.rawQuery("SELECT COUNT(*) FROM ride_drafts", null).use {
+            2, 3 -> !active && drafts.size < 10 && database.rawQuery("SELECT COUNT(*) FROM ride_drafts", null).use {
                 check(it.moveToFirst())
                 it.getLong(0) < 100L
             }
@@ -341,6 +370,7 @@ internal class RideDatabase private constructor(
                 put("state", "recording")
                 put("started_at", now)
                 put("updated_at", now)
+                put("title", cipher.seal(rideId, "title", ""))
             }
             database.insertOrThrow("ride_drafts", null, values)
             snapshot(header(owner, rideId) ?: error("Recording initialization failed"))
@@ -381,9 +411,7 @@ internal class RideDatabase private constructor(
             val values = ContentValues().apply {
                 put("ride_id", rideId)
                 put("sequence", cache.points.size)
-                put("latitude", point.latitude)
-                put("longitude", point.longitude)
-                put("accuracy", point.accuracy)
+                put("encrypted_point", cipher.sealPoint(rideId, cache.points.size, point))
                 put("recorded_at", point.recordedAt)
             }
             database.insertOrThrow("ride_points", null, values)
@@ -465,8 +493,8 @@ internal class RideDatabase private constructor(
         val payload = RideUpload.encode(snapshot(current), title)
         val nextRevision = Math.addExact(current.revision, 1L)
         val changes = ContentValues().apply {
-            put("title", title)
-            put("frozen_payload", payload)
+            put("title", cipher.seal(rideId, "title", title))
+            put("frozen_payload", cipher.seal(rideId, "frozen", payload))
             put("revision", nextRevision)
             put("updated_at", maxOf(current.updatedAt, System.currentTimeMillis()))
         }

@@ -46,6 +46,7 @@ internal class LocationSocketManager(private val config: NativeConfig) {
     private val destination = config.backend.newBuilder()
         .encodedPath("/location/ws").query(null).fragment(null).build()
     private val client = OkHttpClient.Builder()
+        .connectionSpecs(listOf(skatersTlsConnectionSpec))
         .followRedirects(false)
         .followSslRedirects(false)
         .retryOnConnectionFailure(false)

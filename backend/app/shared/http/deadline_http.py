@@ -1,6 +1,9 @@
 import socket
 import ssl
 from http.client import HTTPConnection
+from pathlib import Path
+
+from app.shared.security.internal_tls import internal_context
 from queue import Empty, Queue
 from threading import BoundedSemaphore, Lock, Thread, Timer
 from time import monotonic
@@ -31,13 +34,18 @@ class _DirectConnection(HTTPConnection):
                     raise TimeoutError("Upstream deadline exceeded")
                 self._interrupt = raw.dup()
             self.sock = (
-                ssl.create_default_context().wrap_socket(raw, server_hostname=self.host)
+                self._ssl_context().wrap_socket(raw, server_hostname=self.host)
                 if self._tls
                 else raw
             )
         except BaseException:
             raw.close()
             raise
+
+    def _ssl_context(self) -> ssl.SSLContext:
+        if self.host == "maps-routing" and self.port == 8002:
+            return internal_context(Path("/run/skaters-map-routing-client"), server=False)
+        return ssl.create_default_context()
 
     def interrupt(self) -> None:
         with self._guard:

@@ -1,0 +1,7 @@
+# Requires the console and private Redis overlays.
+services:
+  console-backend:
+    environment:
+      SKATERS_REDIS_TLS: required
+    volumes:
+      - ./internal-pki/redis-runtime:/run/skaters-redis-client:ro

@@ -51,7 +51,9 @@ function readTlsOptions(directory: string) {
     return {
       cert: readFileSync(join(directory, 'fullchain.pem')),
       key: readFileSync(join(directory, 'privkey.pem')),
-      minVersion: 'TLSv1.2' as const,
+      minVersion: 'TLSv1.3' as const,
+      ecdhCurve: 'X25519MLKEM768',
+      ciphers: 'TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256',
     };
   } catch (cause) {
     throw new Error(`Cannot read demo TLS certificates in ${directory}. Ensure fullchain.pem and privkey.pem exist and are readable by the demo process.`, { cause });

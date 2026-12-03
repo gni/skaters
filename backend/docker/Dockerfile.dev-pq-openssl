@@ -1,0 +1,4 @@
+FROM alpine:3.23
+RUN apk add --no-cache openssl \
+    && openssl genpkey -algorithm ML-DSA-65 -out /dev/null
+ENTRYPOINT ["openssl"]

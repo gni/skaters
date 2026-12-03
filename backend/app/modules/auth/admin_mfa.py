@@ -1,8 +1,8 @@
-from base64 import urlsafe_b64decode
+from base64 import urlsafe_b64decode, urlsafe_b64encode
 from hmac import compare_digest, digest
 from time import time
 
-from cryptography.fernet import Fernet, InvalidToken
+from cryptography.fernet import InvalidToken
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
@@ -11,6 +11,7 @@ from app.config import admin_mfa_key, other_application_secrets
 from app.modules.auth.mfa_envelope import open_enrollment, seal
 from app.modules.auth.models import AdminMfa
 from app.modules.users.public import get_active_account_uuid, get_active_account_uuid_async
+from app.shared.security.aead import Aes256Cipher
 
 STEP_SECONDS = 30
 SECRET_BYTES = 20
@@ -20,14 +21,16 @@ class AdminMfaConfigurationError(RuntimeError):
     pass
 
 
-def _cipher(name: str = "SKATERS_ADMIN_MFA_KEY") -> Fernet:
+def _cipher(name: str = "SKATERS_ADMIN_MFA_KEY") -> Aes256Cipher:
     key = admin_mfa_key(name)
     try:
         encoded = key.encode("ascii")
-        cipher = Fernet(encoded)
         raw_key = urlsafe_b64decode(encoded)
+        if len(raw_key) != 32 or urlsafe_b64encode(raw_key) != encoded:
+            raise ValueError("Invalid encryption key")
+        cipher = Aes256Cipher(raw_key, context=b"admin-mfa-wrapping", allow_legacy=True)
     except (ValueError, TypeError):
-        raise AdminMfaConfigurationError(f"{name} must be a valid Fernet key") from None
+        raise AdminMfaConfigurationError(f"{name} must be a URL-safe base64-encoded 32-byte key") from None
     for other in other_application_secrets():
         if other in (key, raw_key.hex()):
             raise AdminMfaConfigurationError(
@@ -36,7 +39,7 @@ def _cipher(name: str = "SKATERS_ADMIN_MFA_KEY") -> Fernet:
     return cipher
 
 
-def _previous_cipher() -> Fernet | None:
+def _previous_cipher() -> Aes256Cipher | None:
     previous_name = "SKATERS_PREVIOUS_ADMIN_MFA_KEY"
     previous_key = admin_mfa_key(previous_name)
     if not previous_key:

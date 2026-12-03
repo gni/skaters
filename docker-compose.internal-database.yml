@@ -1,0 +1,41 @@
+# PostgreSQL 18 only. Never point this overlay at the existing PostgreSQL 17 volume.
+services:
+  db:
+    image: '${SKATERS_POSTGRES_PQ_IMAGE:?Select a verified PostgreSQL 18 TLS image}'
+    environment:
+      PGDATA: /var/lib/postgresql/18/docker
+      OPENSSL_CONF: /run/skaters-policy/internal-openssl.cnf
+    command: ['/bin/sh', '/run/skaters-policy/postgres-private-entrypoint.sh']
+    volumes: !override
+      - type: bind
+        source: '${SKATERS_POSTGRES18_DATA:?Set path to an independently migrated PostgreSQL 18 cluster}'
+        target: /var/lib/postgresql/18/docker
+        bind:
+          create_host_path: false
+      - ./internal-pki/db:/run/skaters-db:ro
+      - ./backend/docker/internal-openssl.cnf:/run/skaters-policy/internal-openssl.cnf:ro
+      - ./backend/docker/postgres-private-hba.conf:/run/skaters-policy/postgres-private-hba.conf:ro
+      - ./backend/docker/postgres-private-entrypoint.sh:/run/skaters-policy/postgres-private-entrypoint.sh:ro
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'postgres', '-d', 'skaters']
+
+  backend:
+    environment:
+      REQUIRE_POSTGRES_TLS_VERIFY_FULL: 'true'
+      DATABASE_URL: 'postgresql+psycopg://skaters_runtime@db:5432/skaters?sslmode=verify-full&sslrootcert=/run/skaters-db-client/ca.crt&sslcert=/run/skaters-db-client/tls.crt&sslkey=/run/skaters-db-client/tls.key&ssl_min_protocol_version=TLSv1.3&gssencmode=disable'
+    volumes:
+      - ./internal-pki/db-runtime:/run/skaters-db-client:ro
+
+  worker:
+    environment:
+      REQUIRE_POSTGRES_TLS_VERIFY_FULL: 'true'
+      DATABASE_URL: 'postgresql+psycopg://skaters_runtime@db:5432/skaters?sslmode=verify-full&sslrootcert=/run/skaters-db-client/ca.crt&sslcert=/run/skaters-db-client/tls.crt&sslkey=/run/skaters-db-client/tls.key&ssl_min_protocol_version=TLSv1.3&gssencmode=disable'
+    volumes:
+      - ./internal-pki/db-runtime:/run/skaters-db-client:ro
+
+  migrate:
+    environment:
+      REQUIRE_POSTGRES_TLS_VERIFY_FULL: 'true'
+      DATABASE_URL: 'postgresql+psycopg://skaters_app@db:5432/skaters?sslmode=verify-full&sslrootcert=/run/skaters-db-client/ca.crt&sslcert=/run/skaters-db-client/tls.crt&sslkey=/run/skaters-db-client/tls.key&ssl_min_protocol_version=TLSv1.3&gssencmode=disable'
+    volumes:
+      - ./internal-pki/db-migrate:/run/skaters-db-client:ro

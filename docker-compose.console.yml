@@ -23,6 +23,7 @@ services:
       SKATERS_SERVICE_SURFACE: private
       ADMIN_API_ENABLED: 'true'
       COOKIE_SECURE: 'true'
+      REQUIRE_STRONG_SIGNING_KEYS: 'true'
       COOKIE_SAMESITE: strict
       API_DOCS_ENABLED: 'false'
       CORS_ORIGINS: '["${SKATERS_CONSOLE_ORIGIN:?Set SKATERS_CONSOLE_ORIGIN}"]'

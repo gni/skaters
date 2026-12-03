@@ -12,7 +12,7 @@ The native migration loader must execute all fourteen statements inside a single
 
 Version 2 retains one active recording per installation. New drafts are limited to ten per account and credential scope and one hundred per installation. Existing drafts above the installation quota are preserved. No automatic eviction is permitted.
 
-Both native migration loaders now target version 2. Account-scoped inventory retrieval, exact draft selection and the queue-aware frontend have source implementations. Native compilation, migration rollback, preservation of existing data and device acceptance remain mandatory before recording activation.
+Both native migration loaders now target version 3, with version 2 as an intermediate migration. Account-scoped inventory retrieval, exact draft selection and the queue-aware frontend have source implementations. Native compilation, migration rollback, preservation of existing data and device acceptance remain mandatory before recording activation.
 
 ## Ownership
 
@@ -34,6 +34,6 @@ Use the immutable ride UUID as clientRideId. Freeze the upload payload before di
 
 ## Integration
 
-Package both canonical resources, schema-v1.sql and migrate-v1-v2.sql, under the trusted native resource directory skaters/recording/ on Android and iOS. Do not maintain manually divergent schema copies. No database or filesystem interface may be exposed to JavaScript.
+Package all four canonical resources, schema-v1.sql, migrate-v1-v2.sql, migrate-v2-v3-prepare.sql and migrate-v2-v3-finish.sql, under the trusted native resource directory skaters/recording/ on Android and iOS. Version 3 replaces coordinate, accuracy, title and frozen-payload plaintext with authenticated AES-256-GCM envelopes. Native code performs the encrypted copy between the preparation and finalization statements in the same transaction. The schema alone does not encrypt data. Secure deletion is enabled, but historical plaintext copies, flash wear-leveling, and old backups are not guaranteed erased. Validate key loss, migration rollback, screen-lock operation and maximum-size recordings on real devices before enabling recording. Do not maintain manually divergent schema copies. No database or filesystem interface may be exposed to JavaScript.
 
 Android and Apple recording repositories implement transactional initialization, interrupted-ride recovery, account-scoped retrieval, atomic sample persistence, explicit stopping, frozen upload payloads, upload acknowledgement and confirmed discard. Native recording lifecycle and restricted JavaScript bridge integrations exist in source. Track validation mirrors frontend movement plausibility calculations; backend validation remains authoritative. Native compilation, migration acceptance and device behavior remain unverified. Recording activation flags must remain disabled until acceptance.

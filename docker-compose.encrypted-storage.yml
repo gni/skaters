@@ -1,0 +1,10 @@
+# Use only after migrating existing data onto independently provisioned LUKS2 volumes.
+# Requires the PostgreSQL 18 private database overlay. Never formats or migrates data.
+services:
+  redis:
+    volumes:
+      - type: bind
+        source: '${SKATERS_REDIS_ENCRYPTED_DATA:?Set existing encrypted Redis data directory}'
+        target: /data
+        bind:
+          create_host_path: false

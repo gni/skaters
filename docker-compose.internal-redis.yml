@@ -1,0 +1,27 @@
+# Requires Redis 8.12 or newer, built with TLS and OpenSSL 3.5+.
+# Deploy only after testing the selected image and client TLS stack.
+services:
+  redis:
+    image: '${SKATERS_REDIS_PQ_IMAGE:?Select a verified Redis 8.12+ TLS image}'
+    environment:
+      OPENSSL_CONF: /run/skaters-policy/internal-openssl.cnf
+    command: ['/bin/sh', '/run/skaters-policy/redis-private.sh']
+    volumes:
+      - ./internal-pki/redis:/run/skaters-redis:ro
+      - ./internal-pki/redis-probe:/run/skaters-redis-probe:ro
+      - ./backend/docker/internal-openssl.cnf:/run/skaters-policy/internal-openssl.cnf:ro
+      - ./backend/docker/redis-private.sh:/run/skaters-policy/redis-private.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'REDISCLI_AUTH=$$SKATERS_REDIS_PASSWORD redis-cli --tls --sni redis --cacert /run/skaters-redis-probe/ca.crt --cert /run/skaters-redis-probe/tls.crt --key /run/skaters-redis-probe/tls.key --tls-groups X25519MLKEM768 -h redis ping | grep -qx PONG']
+
+  backend:
+    environment:
+      SKATERS_REDIS_TLS: required
+    volumes:
+      - ./internal-pki/redis-runtime:/run/skaters-redis-client:ro
+
+  worker:
+    environment:
+      SKATERS_REDIS_TLS: required
+    volumes:
+      - ./internal-pki/redis-runtime:/run/skaters-redis-client:ro

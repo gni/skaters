@@ -1,6 +1,7 @@
 package com.skaters.nativebridge
 
 import okhttp3.Authenticator
+import okhttp3.ConnectionSpec
 import okhttp3.CookieJar
 import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
@@ -8,6 +9,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
+import okhttp3.TlsVersion
 import okio.BufferedSink
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -34,7 +36,12 @@ private class OneShotJsonBody(private val bytes: ByteArray) : RequestBody() {
     override fun writeTo(sink: BufferedSink) { sink.write(bytes) }
 }
 
+internal val skatersTlsConnectionSpec: ConnectionSpec = ConnectionSpec.Builder(ConnectionSpec.MODERN_TLS)
+    .tlsVersions(TlsVersion.TLS_1_3)
+    .build()
+
 internal fun restrictedHttpClient(timeoutSeconds: Long): OkHttpClient = OkHttpClient.Builder()
+    .connectionSpecs(listOf(skatersTlsConnectionSpec))
     .followRedirects(false)
     .followSslRedirects(false)
     .retryOnConnectionFailure(false)

@@ -31,6 +31,8 @@ impl OfflineMapDownload {
         }
         let client = Client::builder()
             .https_only(true)
+            .use_rustls_tls()
+            .min_tls_version(reqwest::tls::Version::TLS_1_3)
             .redirect(Policy::none())
             .retry(reqwest::retry::never())
             .no_proxy()

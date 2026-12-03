@@ -1,14 +1,12 @@
 """Shared encryption for durable email delivery payloads."""
 
-import base64
 from functools import lru_cache
 
-from cryptography.fernet import Fernet
-
 from app.config import email_queue_key
+from app.shared.security.aead import Aes256Cipher
 
 
 @lru_cache(maxsize=1)
-def delivery_cipher() -> Fernet:
+def delivery_cipher() -> Aes256Cipher:
     key = email_queue_key()
-    return Fernet(base64.urlsafe_b64encode(bytes.fromhex(key)))
+    return Aes256Cipher(bytes.fromhex(key), context=b"email-delivery", allow_legacy=True)

@@ -47,9 +47,13 @@ class FreeRideRepository:
             duration_seconds=duration_seconds,
             distance_meters=round(total_distance_meters, 2),
             average_speed_kmh=round(avg_speed_kmh, 2),
-            path_data=ride_in.path_data,
+            stored_path=[],
         )
         self.db.add(db_ride)
+        # Obtain the immutable database identity before encrypting. No plaintext
+        # coordinates are ever flushed in the initial INSERT.
+        await self.db.flush()
+        db_ride.path_data = ride_in.path_data
         await self.db.flush()
         return db_ride
 
@@ -79,7 +83,7 @@ class FreeRideRepository:
     ) -> list[models.FreeRide]:
         stmt = (
             select(models.FreeRide)
-            .options(defer(models.FreeRide.path_data, raiseload=True))
+            .options(defer(models.FreeRide.stored_path, raiseload=True))
             .where(models.FreeRide.user_uuid == owner_uuid)
         )
         if before is not None:
@@ -93,7 +97,7 @@ class FreeRideRepository:
 
     async def get_owned_summary(self, ride_id: int, owner_uuid: UUID) -> models.FreeRide | None:
         return await self.db.scalar(select(models.FreeRide).options(
-            defer(models.FreeRide.path_data, raiseload=True),
+            defer(models.FreeRide.stored_path, raiseload=True),
         ).where(models.FreeRide.id == ride_id, models.FreeRide.user_uuid == owner_uuid))
 
     async def rename(self, ride: models.FreeRide, title: str | None) -> models.FreeRide:

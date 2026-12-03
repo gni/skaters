@@ -33,6 +33,7 @@ from app.shared.mail.queue import (
     queue_resources as _resources,
 )
 from app.shared.logging import configure_log_redaction
+from app.shared.security.aead import Aes256Cipher
 
 logger = logging.getLogger(__name__)
 _CLAIM = """
@@ -51,7 +52,7 @@ return redis.call('ZREM', KEYS[1], ARGV[1])
 
 def _process_one(
     client: Redis,
-    cipher: Fernet,
+    cipher: Aes256Cipher | Fernet,
     senders: dict[str, CodeMailer],
 ) -> bool:
     now = int(time() * 1000)

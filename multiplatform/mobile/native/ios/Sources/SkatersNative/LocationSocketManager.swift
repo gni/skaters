@@ -186,6 +186,7 @@ internal final class LocationSocketManager: NSObject, URLSessionWebSocketDelegat
                         throw NativeServiceError.serviceUnavailable
                     }
                     let configuration = URLSessionConfiguration.ephemeral
+                    configuration.tlsMinimumSupportedProtocolVersion = .TLSv13
                     configuration.httpShouldSetCookies = false
                     configuration.httpCookieAcceptPolicy = .never
                     configuration.httpCookieStorage = nil

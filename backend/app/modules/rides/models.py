@@ -11,6 +11,9 @@ from sqlalchemy import (
     Uuid,
 )
 
+from sqlalchemy.ext.hybrid import hybrid_property
+
+from app.modules.rides.encryption import decrypt_path, encrypt_path
 from app.shared.db.base import Base
 
 
@@ -35,8 +38,21 @@ class FreeRide(Base):
     duration_seconds = Column(Integer, nullable=False)
     distance_meters = Column(Float, nullable=False)
     average_speed_kmh = Column(Float, nullable=False)
-    path_data = Column(JSON, nullable=False)
+    stored_path = Column("path_data", JSON, nullable=False)
     client_ride_id = Column(String(36), nullable=True)
+
+    @hybrid_property
+    def path_data(self):
+        return decrypt_path(self.stored_path, self.user_uuid, self.id)
+
+    @path_data.inplace.expression
+    @classmethod
+    def _path_expression(cls):
+        return cls.stored_path
+
+    @path_data.inplace.setter
+    def _set_path(self, value):
+        self.stored_path = encrypt_path(value, self.user_uuid, self.id)
 
     __table_args__ = (
         Index("ix_free_rides_user_id_id", "user_id", "id"),

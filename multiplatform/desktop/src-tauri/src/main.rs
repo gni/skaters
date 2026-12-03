@@ -25,6 +25,7 @@ mod offline_map_command;
 mod startup;
 mod startup_command;
 mod external_links;
+mod tls_policy;
 
 fn allow_application_navigation(url: &reqwest::Url) -> bool {
     let local_origin = if cfg!(target_os = "windows") {
@@ -39,6 +40,7 @@ fn allow_application_navigation(url: &reqwest::Url) -> bool {
 }
 
 fn main() {
+    tls_policy::install().expect("Failed to initialize hybrid TLS policy");
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(window) = app.get_webview_window("main") {

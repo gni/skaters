@@ -3,12 +3,13 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { bundleBudget } from './tools/bundle-budget.ts';
+import { consoleMessages } from './tools/console-messages.ts';
 
 export default defineConfig({
   root: fileURLToPath(new URL('./console', import.meta.url)),
   envDir: false,
   publicDir: fileURLToPath(new URL('./console/public', import.meta.url)),
-  plugins: [react(), tailwindcss(), bundleBudget('console', { initialJs: 170000, initialCss: 22000, largestJs: 170000, totalJs: 170000, fonts: 1050000 })],
+  plugins: [consoleMessages(), react(), tailwindcss(), bundleBudget('console', { initialJs: 170000, initialCss: 22000, largestJs: 170000, totalJs: 170000, fonts: 1050000 })],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

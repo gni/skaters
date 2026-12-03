@@ -43,6 +43,7 @@ services:
         --no-proxy-headers --ws websockets --ws-max-size 1024 --ws-max-queue 4 --ws-per-message-deflate false
     environment:
       WATCHFILES_FORCE_POLLING: "true"
+      REQUIRE_STRONG_SIGNING_KEYS: "false"
       SKATERS_DEV_BOOTSTRAP: "1"
       LIVE_LOCATION_ENABLED: "true"
       MEETUPS_ENABLED: "true"
@@ -72,6 +73,7 @@ services:
     env_file: !override
       - "${SKATERS_DEV_BACKEND_ENV_FILE:-./backend/.env.dev}"
     environment:
+      REQUIRE_STRONG_SIGNING_KEYS: "false"
       WATCHFILES_FORCE_POLLING: "true"
       SKATERS_DEV_BOOTSTRAP: "1"
       LIVE_LOCATION_ENABLED: "true"
@@ -96,6 +98,7 @@ services:
       VITE_OPEN_METEO_ENABLED: "${VITE_OPEN_METEO_ENABLED:-true}"
       VITE_OPEN_METEO_AIR_QUALITY_ENABLED: "${VITE_OPEN_METEO_AIR_QUALITY_ENABLED:-true}"
     volumes:
+      - ./.skaters-dev-tls/public:/run/skaters-tls:ro
       - ./frontend/src:/app/src:ro
       - ./frontend/public:/app/public:ro
       - ./frontend/index.html:/app/index.html:ro

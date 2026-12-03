@@ -26,7 +26,7 @@ Android: include the Kotlin sources under mobile/native/android/src/main/java in
 
 iOS and iPadOS: include mobile/native/ios/Sources/SkatersNative in the application target and select SkatersBridgeViewController as the bridge controller in Main.storyboard. Link the system SQLite3 library. Preserve generated Capacitor lifecycle handling.
 
-Both mobile platforms must package shared/recording/schema-v1.sql and shared/recording/migrate-v1-v2.sql under the trusted native resource directory skaters/recording/. Both resources are required for new installations and version-1 migration. Do not copy them into publicly served WebView assets or maintain independent platform copies.
+Both mobile platforms must package all four canonical resources from shared/recording/ (schema-v1.sql, migrate-v1-v2.sql, migrate-v2-v3-prepare.sql and migrate-v2-v3-finish.sql) under the trusted native resource directory skaters/recording/. All four resources are required for new installations and encrypted migration from earlier database versions. Do not copy them into publicly served WebView assets or maintain independent platform copies.
 
 Native configuration must supply the trusted backend origin and production cookie name. Recording activation must remain false until actual native acceptance. Android uses com.skaters.nativebridge.RECORDING_ENABLED metadata; iOS uses the SkatersRecordingEnabled Info.plist boolean.
 
@@ -79,7 +79,7 @@ Desktop distribution remains disabled. The following are proposed release target
 - Keep native assets, application version and backend compatibility metadata aligned.
 - Preserve account isolation, credential scope and local database compatibility during upgrades.
 - Publish checksums and signed release metadata through project-controlled infrastructure.
-- Initially support explicit signed updates rather than introducing an automatic updater. Any future updater requires signature verification, version checks and a documented recovery policy.
+- Initially support explicit signed updates rather than introducing an automatic updater. Self-managed releases must pass `frontend/tools/stage-signed-release.mjs` on a trusted Linux/macOS operator host with a pinned ML-DSA-65 public key, independently established minimum release sequence and private persistent state directory. Install the exact staged artifact using the approved platform installer and platform signature verification. Preserve trusted sequence state across upgrades and recovery. No automatic updater or remote WebView replacement is introduced; native platform verification and installation acceptance remain required.
 - Never enable remote WebView bundle replacement or general-purpose native shell access.
 
 ## Platform prerequisites

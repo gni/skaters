@@ -1,0 +1,8 @@
+# Requires the console and private database overlays.
+services:
+  console-backend:
+    environment:
+      REQUIRE_POSTGRES_TLS_VERIFY_FULL: 'true'
+      DATABASE_URL: 'postgresql+psycopg://skaters_runtime@db:5432/skaters?sslmode=verify-full&sslrootcert=/run/skaters-db-client/ca.crt&sslcert=/run/skaters-db-client/tls.crt&sslkey=/run/skaters-db-client/tls.key&ssl_min_protocol_version=TLSv1.3&gssencmode=disable'
+    volumes:
+      - ./internal-pki/db-runtime:/run/skaters-db-client:ro

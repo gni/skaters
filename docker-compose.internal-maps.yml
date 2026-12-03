@@ -1,0 +1,15 @@
+# Requires production, maps and internal-api overlays; map servers are externally provisioned.
+services:
+  backend:
+    environment:
+      VALHALLA_ROUTE_URL: https://maps-routing:8002/route
+      REQUIRE_LOCAL_ROUTING: 'true'
+      REQUIRE_PRIVATE_MAP_TLS: 'true'
+    volumes:
+      - ./internal-pki/maps-routing-client:/run/skaters-map-routing-client:ro
+  frontend:
+    command: ['/bin/sh', '/etc/nginx/skaters-maps-private.sh']
+    volumes:
+      - ./internal-pki/maps-frontend:/run/skaters-map-client:ro
+      - ./frontend/docker/maps-private.sh:/etc/nginx/skaters-maps-private.sh:ro
+      - ./frontend/docker/maps-private-tls.conf:/etc/nginx/skaters-map-tls.conf:ro

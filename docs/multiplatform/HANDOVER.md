@@ -28,7 +28,7 @@ Native features remain subject to activation and acceptance.
 - frontend/src/pages/OfflineMapsPage.tsx: regional map management.
 - multiplatform/mobile: Capacitor configuration, runtime and native integration sources.
 - multiplatform/desktop: Tauri runtime, capabilities and Rust implementation.
-- multiplatform/shared/recording/schema-v1.sql and migrate-v1-v2.sql: shared native recording schema and transactional queue migration.
+- multiplatform/shared/recording/: canonical v1 schema, v2 queue migration and v3 authenticated recording-field migration resources.
 - backend/app/integrations/offline_map_catalog.py and offline_map_service.py: optional independent regional package distribution.
 
 ## Maintainer acceptance sequence

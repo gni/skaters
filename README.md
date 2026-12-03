@@ -35,6 +35,7 @@ Skaters is a personal side project developed in my spare time. Contributions are
 - `docker-compose.dev.yml`: Development overrides
 - `Makefile`: Development and validation commands
 - [`docs/`](docs/): Project documentation, architecture and technical specifications
+- [Post-quantum security policy](docs/POST_QUANTUM_SECURITY.md): Cryptographic configuration, migration, client requirements and release acceptance
 
 ## Development
 

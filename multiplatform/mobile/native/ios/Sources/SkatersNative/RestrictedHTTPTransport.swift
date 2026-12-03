@@ -104,6 +104,7 @@ internal final class RestrictedHTTPTransport {
             throw NativeServiceError.invalidRequest
         }
         let configuration = URLSessionConfiguration.ephemeral
+        configuration.tlsMinimumSupportedProtocolVersion = .TLSv13
         configuration.httpCookieStorage = nil
         configuration.httpCookieAcceptPolicy = .never
         configuration.httpShouldSetCookies = false

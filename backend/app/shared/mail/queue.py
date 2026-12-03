@@ -12,6 +12,7 @@ from redis.exceptions import RedisError
 from app.shared.mail.crypto import delivery_cipher
 from app.shared.mail.smtp import VerificationDeliveryError
 from app.shared.redis_client import create_redis_client
+from app.shared.security.aead import Aes256Cipher
 
 logger = logging.getLogger(__name__)
 
@@ -28,13 +29,13 @@ return 1
 
 
 @lru_cache(maxsize=1)
-def queue_resources() -> tuple[Redis, Fernet]:
+def queue_resources() -> tuple[Redis, Aes256Cipher]:
     cipher = delivery_cipher()
     return create_redis_client(timeout=2, max_connections=16), cipher
 
 
 def encode_email_job(
-    cipher: Fernet,
+    cipher: Aes256Cipher | Fernet,
     kind: str,
     recipient: str,
     code: str,

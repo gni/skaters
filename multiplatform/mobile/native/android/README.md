@@ -21,6 +21,8 @@ This directory contains preparatory Kotlin sources for the restricted SkatersNat
 ## Native recording source
 
 - RideDatabase.kt: account-scoped SQLite recording repository and interrupted-draft recovery.
+- RideDataCipher.kt: independent Android Keystore AES-256-GCM key, encrypted GPS coordinates, accuracy, ride titles and frozen upload bodies, and transactional schema-v3 migration. Timestamps, owner identifiers and recording counts remain database metadata. A missing encryption key prevents opening existing v3 storage; there is no plaintext fallback.
+- Package all four canonical recording resources (schema-v1.sql, migrate-v1-v2.sql, migrate-v2-v3-prepare.sql and migrate-v2-v3-finish.sql) under the trusted native assets directory skaters/recording/.
 - RideDraft.kt and RideTrackValidation.kt: recording models and GPS acceptance rules.
 - RideRecorder.kt: native recording state and interruption handling.
 - RecordingRuntime.kt: process-owned recording subsystem and session-transition protection.

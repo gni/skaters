@@ -1,0 +1,18 @@
+# Strict policy for explicitly opted-in private service processes only.
+config_diagnostics = 1
+openssl_conf = skaters_init
+
+[skaters_init]
+ssl_conf = skaters_ssl
+
+[skaters_ssl]
+system_default = skaters_internal_tls
+
+[skaters_internal_tls]
+MinProtocol = TLSv1.3
+MaxProtocol = TLSv1.3
+Groups = X25519MLKEM768
+SignatureAlgorithms = mldsa65
+ClientSignatureAlgorithms = mldsa65
+Ciphersuites = TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256
+Options = -SessionTicket

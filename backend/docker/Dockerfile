@@ -1,5 +1,5 @@
 FROM python:3.15.2-alpine3.24 AS base
-RUN apk add --no-cache libstdc++
+RUN apk add --no-cache libstdc++ libpq
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
@@ -23,6 +23,10 @@ COPY alembic.ini ./alembic.ini
 RUN chmod -R go-w /app
 
 USER app
+
+# Fail at image build time if the system-linked PostgreSQL driver cannot load.
+# Normal deployments retain their existing Psycopg implementation selection.
+RUN PSYCOPG_IMPL=python PYTHONPATH=/app/app/shared/db/system_libpq python -c 'from psycopg import pq; assert pq.__impl__ == "python"; assert pq.version() >= 180000; print("System libpq:", pq.version())'
 
 EXPOSE 8000
 

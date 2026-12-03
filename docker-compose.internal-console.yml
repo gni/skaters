@@ -1,0 +1,16 @@
+# Requires production Compose, the console overlay and the private API overlay.
+services:
+  console-backend:
+    command: ['python', '-m', 'app.internal_api', 'serve']
+    volumes:
+      - ./internal-pki/console-backend:/run/skaters-internal/server:ro
+      - ./internal-pki/console-probe:/run/skaters-internal/probe:ro
+    healthcheck:
+      test: ['CMD', 'python', '-m', 'app.internal_api', 'probe', 'console-backend']
+
+  console-frontend:
+    command: ['/bin/sh', '/etc/nginx/skaters-internal-upstream.sh', 'console-backend']
+    volumes:
+      - ./internal-pki/console-frontend:/run/skaters-internal/client:ro
+      - ./frontend/docker/internal-upstream.conf:/etc/nginx/skaters-internal-upstream.conf:ro
+      - ./frontend/docker/internal-upstream.sh:/etc/nginx/skaters-internal-upstream.sh:ro

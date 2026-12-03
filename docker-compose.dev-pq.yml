@@ -1,0 +1,118 @@
+# Use only with docker-compose.yml and project skaters-dev-pq.
+# Intentionally not combined with docker-compose.dev.yml or production PKI.
+name: skaters-dev-pq
+services:
+  db:
+    image: postgres:18.7-alpine3.23
+    # The official entrypoint drops to postgres after filesystem preparation.
+    user: '0:0'
+    environment:
+      PGDATA: /var/lib/postgresql/18/docker
+      POSTGRES_RUNTIME_PASSWORD: '${POSTGRES_RUNTIME_PASSWORD:?Initialize PQ development credentials}'
+      OPENSSL_CONF: /run/skaters-policy/internal-openssl.cnf
+    command: ['/bin/sh', '/run/skaters-policy/dev-pq-postgres.sh']
+    volumes: !override
+      - postgres_data:/var/lib/postgresql
+      - ./.skaters-dev-pq/db:/run/skaters-dev-db:ro
+      - ./backend/docker/postgres-init.sql:/docker-entrypoint-initdb.d/10-app-role.sql:ro
+      - ./backend/docker/postgres-dev-runtime.sql:/run/skaters-policy/postgres-dev-runtime.sql:ro
+      - ./backend/docker/internal-openssl.cnf:/run/skaters-policy/internal-openssl.cnf:ro
+      - ./backend/docker/postgres-private-hba.conf:/run/skaters-policy/postgres-private-hba.conf:ro
+      - ./backend/docker/dev-pq-postgres.sh:/run/skaters-policy/dev-pq-postgres.sh:ro
+    healthcheck:
+      # The image's initialization server listens on Unix sockets only.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'skaters']
+  redis:
+    image: redis:8.12.0-alpine3.23
+    environment:
+      OPENSSL_CONF: /run/skaters-policy/internal-openssl.cnf
+    command: ['/bin/sh', '/run/skaters-policy/redis-private.sh']
+    volumes:
+      - ./.skaters-dev-pq/redis:/run/skaters-redis:ro
+      - ./.skaters-dev-pq/redis-probe:/run/skaters-redis-probe:ro
+      - ./backend/docker/internal-openssl.cnf:/run/skaters-policy/internal-openssl.cnf:ro
+      - ./backend/docker/redis-private.sh:/run/skaters-policy/redis-private.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'REDISCLI_AUTH=$$SKATERS_REDIS_PASSWORD redis-cli --tls --sni redis --cacert /run/skaters-redis-probe/ca.crt --cert /run/skaters-redis-probe/tls.crt --key /run/skaters-redis-probe/tls.key --tls-groups X25519MLKEM768 -h redis ping | grep -qx PONG']
+  backend:
+    env_file: !override
+      - ./.skaters-dev-pq/backend.env
+    environment: &pq_backend_env
+      SKATERS_PQ_DEV: '1'
+      FORWARDED_ALLOW_IPS: '172.30.241.10'
+      REQUIRE_STRONG_SIGNING_KEYS: 'true'
+      CORS_ORIGINS: '["https://localhost:3443"]'
+      PSYCOPG_IMPL: python
+      PYTHONPATH: /app/app/shared/db/system_libpq
+      REQUIRE_POSTGRES_TLS_VERIFY_FULL: 'true'
+      # Development-only compatibility workaround: PostgreSQL SCRAM-PLUS
+      # cannot derive a certificate digest from ML-DSA signatures yet.
+      # Keep mandatory verified mutual TLS and SCRAM password authentication.
+      DATABASE_URL: &runtime_url 'postgresql+psycopg://skaters_runtime@db:5432/skaters?sslmode=verify-full&sslrootcert=/tmp/skaters-db-client/ca.crt&sslcert=/tmp/skaters-db-client/tls.crt&sslkey=/tmp/skaters-db-client/tls.key&ssl_min_protocol_version=TLSv1.3&gssencmode=disable&channel_binding=disable'
+      SKATERS_REDIS_TLS: required
+      SKATERS_RIDE_ENCRYPTION: required
+      SKATERS_RIDE_DATA_KEY_FILE: /run/skaters-ride-key/key
+      SKATERS_DEV_BOOTSTRAP: '0'
+      SKATERS_EMAIL_QUEUE_ENABLED: '0'
+      LIVE_LOCATION_ENABLED: 'true'
+      MEETUPS_ENABLED: 'true'
+      GUARDIAN_PAIRING_ENABLED: 'true'
+      PUBLIC_REGISTRATION_ENABLED: 'true'
+      YOUTH_REGISTRATION_ENABLED: 'true'
+      ADMIN_API_ENABLED: 'false'
+      API_DOCS_ENABLED: 'false'
+    command: ['/bin/sh', '/run/skaters-policy/dev-pq-app.sh', 'python', '-m', 'app.internal_api', 'serve']
+    volumes:
+      - ./.skaters-dev-pq/db-runtime:/run/skaters-dev-db-client:ro
+      - ./.skaters-dev-pq/redis-runtime:/run/skaters-redis-client:ro
+      - ./.skaters-dev-pq/ride-data-key:/run/skaters-ride-key:ro
+      - ./backend/docker/dev-pq-app.sh:/run/skaters-policy/dev-pq-app.sh:ro
+      - ./.skaters-dev-pq/backend:/run/skaters-internal/server:ro
+      - ./.skaters-dev-pq/backend-probe:/run/skaters-internal/probe:ro
+    healthcheck:
+      test: ['CMD', 'python', '-m', 'app.internal_api', 'probe', 'backend']
+  migrate:
+    env_file: !override
+      - ./.skaters-dev-pq/backend.env
+    environment:
+      # Create unqualified migration objects in public. PostgreSQL implicitly
+      # searches pg_catalog first when it is omitted from search_path.
+      # Keep pg_temp explicitly last and preserve the runtime role's policy.
+      PGOPTIONS: '-c search_path=public,pg_temp'
+      PSYCOPG_IMPL: python
+      PYTHONPATH: /app/app/shared/db/system_libpq
+      REQUIRE_POSTGRES_TLS_VERIFY_FULL: 'true'
+      DATABASE_URL: 'postgresql+psycopg://skaters_app@db:5432/skaters?sslmode=verify-full&sslrootcert=/tmp/skaters-db-client/ca.crt&sslcert=/tmp/skaters-db-client/tls.crt&sslkey=/tmp/skaters-db-client/tls.key&ssl_min_protocol_version=TLSv1.3&gssencmode=disable&channel_binding=disable'
+    command: ['/bin/sh', '/run/skaters-policy/dev-pq-app.sh', 'alembic', 'upgrade', 'head']
+    volumes:
+      - ./.skaters-dev-pq/db-migrate:/run/skaters-dev-db-client:ro
+      - ./backend/docker/dev-pq-app.sh:/run/skaters-policy/dev-pq-app.sh:ro
+  worker:
+    env_file: !override
+      - ./.skaters-dev-pq/backend.env
+    environment:
+      <<: *pq_backend_env
+    volumes:
+      - ./.skaters-dev-pq/db-runtime:/run/skaters-dev-db-client:ro
+      - ./.skaters-dev-pq/redis-runtime:/run/skaters-redis-client:ro
+      - ./.skaters-dev-pq/ride-data-key:/run/skaters-ride-key:ro
+      - ./backend/docker/dev-pq-app.sh:/run/skaters-policy/dev-pq-app.sh:ro
+    command: ['/bin/sh', '/run/skaters-policy/dev-pq-app.sh', 'python', '-m', 'app.worker']
+  frontend:
+    ports: !override
+      - '127.0.0.1:3443:443'
+    networks:
+      default:
+        ipv4_address: 172.30.241.10
+    volumes: !override
+      - ./.skaters-dev-pq/public:/run/skaters-tls:ro
+      - ./.skaters-dev-pq/frontend:/run/skaters-internal/client:ro
+      - ./frontend/docker/internal-upstream.conf:/etc/nginx/skaters-internal-upstream.conf:ro
+      - ./frontend/docker/internal-upstream.sh:/etc/nginx/skaters-internal-upstream.sh:ro
+    command: ['/bin/sh', '/etc/nginx/skaters-internal-upstream.sh', 'backend']
+networks:
+  default:
+    ipam: !override
+      config:
+        - subnet: 172.30.241.0/24
+          ip_range: 172.30.241.128/25

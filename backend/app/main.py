@@ -19,6 +19,7 @@ from app.modules.guardians import router as guardians
 from app.modules.location import router as location
 from app.modules.meetups import router as meetups
 from app.modules.rides import router as rides
+from app.modules.rides.encryption import validate_configuration as validate_ride_encryption
 from app.modules.skateparks import router as skateparks
 from app.modules.users import router as users
 from app.schema_readiness import database_schema_ready
@@ -38,6 +39,7 @@ limiter = Limiter(
 )
 @asynccontextmanager
 async def application_lifespan(application: FastAPI):
+    validate_ride_encryption()
     try:
         async with location_fanout_lifespan():
             async with location_retention_lifespan(application):

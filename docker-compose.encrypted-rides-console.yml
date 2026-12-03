@@ -1,0 +1,8 @@
+# Use with the console and encrypted-rides overlays for personal-data exports.
+services:
+  console-backend:
+    environment:
+      SKATERS_RIDE_ENCRYPTION: '${SKATERS_RIDE_ENCRYPTION:-required}'
+      SKATERS_RIDE_DATA_KEY_FILE: /run/skaters-ride-key/key
+    volumes:
+      - ./internal-pki/ride-data-key:/run/skaters-ride-key:ro

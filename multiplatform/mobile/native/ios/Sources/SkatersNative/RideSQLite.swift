@@ -5,7 +5,7 @@ import SQLite3
 /// The owning repository serializes all access to this connection.
 internal final class RideSQLite {
     enum Value {
-        case text(String), integer(Int64), real(Double)
+        case text(String), integer(Int64), real(Double), null
     }
 
     struct Row {
@@ -38,7 +38,7 @@ internal final class RideSQLite {
                 throw RideStorageError.invalidDraft
             }
             let count = Int(sqlite3_column_bytes(statement, index))
-            guard count <= 524288,
+            guard count <= 700000,
                   let value = String(bytes: UnsafeBufferPointer(start: bytes, count: count), encoding: .utf8),
                   !value.utf8.contains(0) else { throw RideStorageError.invalidDraft }
             return value
@@ -47,6 +47,7 @@ internal final class RideSQLite {
 
     private let handle: OpaquePointer
     private var poisoned = false
+    private(set) var cipher: RideDataCipher!
 
     private init(handle: OpaquePointer) { self.handle = handle }
 
@@ -118,6 +119,10 @@ internal final class RideSQLite {
         try database.exec("PRAGMA synchronous = FULL")
         let synchronous = try database.query("PRAGMA synchronous") { try $0.integer(0) }
         guard synchronous == [2] else { throw RideStorageError.unavailable }
+        let version = try database.scalar("PRAGMA user_version")
+        guard (0...3).contains(version) else { throw RideStorageError.unsupportedSchema }
+        database.cipher = try RideDataCipher.open(allowCreate: version < 3)
+        try database.exec("PRAGMA secure_delete = ON")
         try database.migrate(bundle: bundle)
         return database
     }
@@ -137,12 +142,12 @@ internal final class RideSQLite {
         for statement in statements { try exec(statement) }
     }
 
-    private func validateColumns() throws {
+    private func validateColumns(encrypted: Bool = false) throws {
         let drafts = try query("PRAGMA table_info(ride_drafts)") { try $0.text(1) }
         let points = try query("PRAGMA table_info(ride_points)") { try $0.text(1) }
         guard drafts == ["ride_id", "credential_scope", "owner_account_uuid", "state", "started_at",
                          "stopped_at", "stop_reason", "updated_at", "title", "frozen_payload", "revision"],
-              points == ["ride_id", "sequence", "latitude", "longitude", "accuracy", "recorded_at"] else {
+              points == (encrypted ? ["ride_id", "sequence", "encrypted_point", "recorded_at"] : ["ride_id", "sequence", "latitude", "longitude", "accuracy", "recorded_at"]) else {
             throw RideStorageError.unsupportedSchema
         }
     }
@@ -168,13 +173,13 @@ internal final class RideSQLite {
     private func migrate(bundle: Bundle) throws {
         try transaction {
             let version = try scalar("PRAGMA user_version")
-            guard (0...2).contains(version) else { throw RideStorageError.unsupportedSchema }
+            guard (0...3).contains(version) else { throw RideStorageError.unsupportedSchema }
             if version == 0 {
                 let existing = try query("SELECT name FROM sqlite_master WHERE name NOT GLOB 'sqlite_*' LIMIT 1") { try $0.text(0) }
                 guard existing.isEmpty else { throw RideStorageError.unsupportedSchema }
                 try executeResource(bundle: bundle, name: "schema-v1", expected: 6)
             }
-            try validateColumns()
+            try validateColumns(encrypted: version == 3)
             if version < 2 {
                 try validateReferences()
                 guard try scalar("SELECT COUNT(*) FROM (SELECT 1 FROM ride_drafts GROUP BY credential_scope, owner_account_uuid HAVING COUNT(*) > 1)") == 0 else {
@@ -189,6 +194,8 @@ internal final class RideSQLite {
                     throw RideStorageError.invalidDraft
                 }
             }
+            if version < 3 { try migrateEncryption(bundle: bundle) }
+            try validateColumns(encrypted: true)
             try validateReferences()
             guard try scalar("SELECT COUNT(*) FROM ride_drafts WHERE state = 'recording'") <= 1 else {
                 throw RideStorageError.invalidDraft
@@ -198,8 +205,35 @@ internal final class RideSQLite {
             }
             let objects = try scalar("SELECT COUNT(*) FROM sqlite_master WHERE (type = 'index' AND name IN ('one_active_ride', 'ride_drafts_by_owner')) OR (type = 'trigger' AND name IN ('validate_ride_point_insert', 'immutable_ride_point', 'validate_ride_update', 'enforce_ride_draft_capacity'))")
             guard objects == 6 else { throw RideStorageError.unsupportedSchema }
-            try exec("PRAGMA user_version = 2")
+            try exec("PRAGMA user_version = 3")
         }
+    }
+
+    private func migrateEncryption(bundle: Bundle) throws {
+        let draftCount = try scalar("SELECT COUNT(*) FROM ride_drafts")
+        let pointCount = try scalar("SELECT COUNT(*) FROM ride_points")
+        guard draftCount <= 100, pointCount <= 500000 else { throw RideStorageError.invalidDraft }
+        try executeResource(bundle: bundle, name: "migrate-v2-v3-prepare", expected: 2)
+        let ids = try query("SELECT ride_id FROM ride_drafts ORDER BY ride_id") { try canonicalRideUuid($0.text(0)) }
+        for id in ids {
+            let records = try query("SELECT title, frozen_payload FROM ride_drafts WHERE ride_id = ?", [.text(id)]) { row -> (String, String?) in
+                (try row.text(0), row.isNull(1) ? nil : try row.text(1))
+            }
+            guard records.count == 1, let record = records.first else { throw RideStorageError.invalidDraft }
+            let title = try cipher.seal(id, "title", record.0)
+            let frozen: Value = try record.1.map { .text(try cipher.seal(id, "frozen", $0)) } ?? .null
+            guard try execute("INSERT INTO ride_drafts_v3 (ride_id, credential_scope, owner_account_uuid, state, started_at, stopped_at, stop_reason, updated_at, title, frozen_payload, revision) SELECT ride_id, credential_scope, owner_account_uuid, state, started_at, stopped_at, stop_reason, updated_at, ?, ?, revision FROM ride_drafts WHERE ride_id = ?", [.text(title), frozen, .text(id)]) == 1 else { throw RideStorageError.conflict }
+            let points = try query("SELECT sequence, latitude, longitude, accuracy, recorded_at FROM ride_points WHERE ride_id = ? ORDER BY sequence", [.text(id)]) { row -> (Int64, RidePoint) in
+                (try row.integer(0), RidePoint(latitude: try row.real(1), longitude: try row.real(2), accuracy: try row.real(3), recordedAt: try row.integer(4)))
+            }
+            for (sequence, point) in points {
+                let sealed = try cipher.sealPoint(id, sequence, point)
+                guard try execute("INSERT INTO ride_points_v3 (ride_id, sequence, encrypted_point, recorded_at) VALUES (?, ?, ?, ?)", [.text(id), .integer(sequence), .text(sealed), .integer(point.recordedAt)]) == 1 else { throw RideStorageError.conflict }
+            }
+        }
+        try executeResource(bundle: bundle, name: "migrate-v2-v3-finish", expected: 10)
+        guard try scalar("SELECT COUNT(*) FROM ride_drafts") == draftCount,
+              try scalar("SELECT COUNT(*) FROM ride_points") == pointCount else { throw RideStorageError.invalidDraft }
     }
 
     private func exec(_ sql: String) throws {
@@ -237,9 +271,10 @@ internal final class RideSQLite {
                 let result: Int32
                 switch value {
                 case .text(let text):
-                    guard text.utf8.count <= 524288, !text.utf8.contains(0) else { throw RideStorageError.invalidDraft }
+                    guard text.utf8.count <= 700000, !text.utf8.contains(0) else { throw RideStorageError.invalidDraft }
                     let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
                     result = text.withCString { sqlite3_bind_text(statement, index, $0, -1, transient) }
+                case .null: result = sqlite3_bind_null(statement, index)
                 case .integer(let number): result = sqlite3_bind_int64(statement, index, number)
                 case .real(let number):
                     guard number.isFinite else { throw RideStorageError.invalidDraft }

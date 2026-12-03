@@ -5,18 +5,51 @@ COMPOSE ?= docker compose
 DEV_ENV ?= .env.compose.dev
 PROD_ENV ?= .env.compose.prod
 PYTHON ?= python3
-DEV_COMPOSE = $(COMPOSE) --env-file "$(DEV_ENV)" -f docker-compose.yml -f docker-compose.dev.yml
+DEV_COMPOSE = $(COMPOSE) --env-file "$(DEV_ENV)" -p skaters-dev -f docker-compose.yml -f docker-compose.dev.yml
 PROD_COMPOSE = $(COMPOSE) --env-file "$(PROD_ENV)" -f docker-compose.yml
+PQ_DEV_COMPOSE = $(PYTHON) backend/docker/dev-pq-compose.py $(COMPOSE) --env-file .skaters-dev-pq/compose.env -p skaters-dev-pq -f docker-compose.yml -f docker-compose.dev-pq.yml
+
+.PHONY: dev-pq-init dev-pq dev-pq-down dev-pq-logs pq-check dev-pq-certs-renew dev-certs-renew
+dev-pq-init:
+	$(PYTHON) backend/docker/dev-pq-init.py
+
+dev-pq-certs-renew:
+	$(MAKE) dev-pq-down
+	$(PYTHON) backend/docker/dev-pq-init.py --renew
+
+dev-pq: dev-pq-init
+	$(PQ_DEV_COMPOSE) config --quiet
+	$(PQ_DEV_COMPOSE) build backend migrate frontend
+	$(PQ_DEV_COMPOSE) up -d --wait db redis
+	$(PQ_DEV_COMPOSE) run --rm --no-deps migrate
+	$(PQ_DEV_COMPOSE) exec -T -u postgres db psql -X -U postgres -d skaters --set=ON_ERROR_STOP=1 --file=/run/skaters-policy/postgres-dev-runtime.sql
+	$(PQ_DEV_COMPOSE) up -d --no-deps --wait backend
+	$(PQ_DEV_COMPOSE) up -d --no-deps --wait frontend
+	$(PYTHON) backend/docker/dev-pq-check-public.py
+	@printf '\n%s\n' 'PQ development stack is ready: https://localhost:3443' 'Logs: make dev-pq-logs' 'Stop: make dev-pq-down'
+
+dev-pq-down:
+	$(PQ_DEV_COMPOSE) down
+
+dev-pq-logs:
+	$(PQ_DEV_COMPOSE) logs -f
+
+pq-check:
+	$(PQ_DEV_COMPOSE) exec -T backend python -m app.internal_api probe backend
+	$(PQ_DEV_COMPOSE) exec -T backend python -m app.dev_pq_check
+	@groups=$$($(PQ_DEV_COMPOSE) exec -T -u postgres db psql -X -U postgres -d skaters --set=ON_ERROR_STOP=1 --tuples-only --no-align --command='SHOW ssl_groups') && test "$$groups" = 'X25519MLKEM768' || { printf '%s\n' 'Database hybrid group policy not established' >&2; exit 1; }
+	@printf '%s\n' 'Database hybrid group policy verified: X25519MLKEM768'
+	$(PYTHON) backend/docker/dev-pq-check-public.py
 
 all: up
 
 build:
 	$(DEV_COMPOSE) build
 
-up: check-tls
+up: dev-certs
 	$(DEV_COMPOSE) up -d --build
 
-dev: check-tls
+dev: dev-certs
 	$(DEV_COMPOSE) up --build
 
 prod-build:
@@ -32,7 +65,11 @@ prod-logs:
 	$(PROD_COMPOSE) logs -f
 
 dev-certs:
-	bash scripts/generate-dev-certs.sh
+	$(PYTHON) backend/docker/dev-certs.py
+
+dev-certs-renew:
+	$(MAKE) down
+	$(PYTHON) backend/docker/dev-certs.py --renew
 
 check-tls:
 	@for file in certs/fullchain.pem certs/privkey.pem; do \

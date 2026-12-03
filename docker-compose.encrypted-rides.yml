@@ -1,0 +1,8 @@
+# Set migration mode for the initial coordinated migration, then return to required.
+services:
+  backend:
+    environment:
+      SKATERS_RIDE_ENCRYPTION: '${SKATERS_RIDE_ENCRYPTION:-required}'
+      SKATERS_RIDE_DATA_KEY_FILE: /run/skaters-ride-key/key
+    volumes:
+      - ./internal-pki/ride-data-key:/run/skaters-ride-key:ro

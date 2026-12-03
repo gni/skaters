@@ -12,20 +12,21 @@ from app.modules.auth.models import PasswordResetChallenge
 from app.modules.auth.password_reset import _digest
 from app.shared.mail.smtp import VerificationDeliveryError
 from app.shared.db.unit_of_work import Transaction as UnitOfWork
+from app.shared.security.aead import Aes256Cipher
 
 logger = logging.getLogger(__name__)
 MAX_ATTEMPTS = 3
 LEASE = timedelta(minutes=2)
 
 
-def stage_reset_delivery(uow: UnitOfWork, cipher: Fernet, code: str) -> None:
+def stage_reset_delivery(uow: UnitOfWork, cipher: Aes256Cipher | Fernet, code: str) -> None:
     stage_challenge_delivery(
         uow, cipher, code, PasswordResetChallenge.__table__, _digest
     )
 
 
 def stage_challenge_delivery(
-    uow: UnitOfWork, cipher: Fernet, code: str, jobs, digest_code
+    uow: UnitOfWork, cipher: Aes256Cipher | Fernet, code: str, jobs, digest_code
 ) -> None:
     result = uow.session.execute(
         jobs.update()

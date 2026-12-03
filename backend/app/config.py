@@ -26,6 +26,7 @@ class Settings(DatabaseSettings):
     admin_api_enabled: bool = True
     skaters_service_surface: Literal["public", "private"] = "public"
     secret_key: str
+    require_strong_signing_keys: bool = False
     previous_secret_key: SecretStr | None = None
     previous_secret_key_expires_at: AwareDatetime | None = None
     algorithm: Literal["HS256", "HS384", "HS512"] = "HS256"
@@ -36,6 +37,7 @@ class Settings(DatabaseSettings):
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
     valhalla_route_url: str = "https://valhalla1.openstreetmap.de/route"
     require_local_routing: bool = False
+    require_private_map_tls: bool = False
     rate_limit_times: int = Field(100, gt=0)
     rate_limit_seconds: int = Field(60, gt=0)
     verification_smtp_host: str | None = None
@@ -52,7 +54,10 @@ class Settings(DatabaseSettings):
         if self.skaters_service_surface == "private":
             if not self.admin_api_enabled or not self.cookie_secure or self.cookie_samesite != "strict":
                 raise ValueError("Private service requires administrative access, secure cookies and SameSite=Strict")
-        if self.require_local_routing and self.valhalla_route_url != "http://maps-routing:8002/route":
+        if self.require_private_map_tls:
+            if not self.require_local_routing or self.valhalla_route_url != "https://maps-routing:8002/route":
+                raise ValueError("Private map TLS requires authenticated local HTTPS routing")
+        elif self.require_local_routing and self.valhalla_route_url != "http://maps-routing:8002/route":
             raise ValueError("Self-hosted routing requires the internal maps-routing endpoint")
         if self.cookie_samesite == "none" and not self.cookie_secure:
             raise ValueError("SameSite=None requires secure cookies")
@@ -84,6 +89,18 @@ class Settings(DatabaseSettings):
                     "CORS_ORIGINS must contain explicit HTTP(S) origins without paths or credentials"
                 )
         minimum_key_bytes = {"HS256": 32, "HS384": 48, "HS512": 64}[self.algorithm]
+        if self.require_strong_signing_keys:
+            signing_keys = [self.secret_key]
+            if self.previous_secret_key is not None:
+                signing_keys.append(self.previous_secret_key.get_secret_value())
+            for signing_key in signing_keys:
+                if (
+                    not re.fullmatch(r"(?:[0-9a-f]{2}){32,}", signing_key)
+                    or len(set(signing_key)) < 8
+                ):
+                    raise ValueError(
+                        "Signing keys must be generated from at least 32 cryptographically random bytes and encoded as lowercase hexadecimal"
+                    )
         if (self.previous_secret_key is None) != (
             self.previous_secret_key_expires_at is None
         ):

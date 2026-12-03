@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { CircleMarker, MapContainer, useMap, useMapEvents } from 'react-leaflet';
-import OpenStreetMapTiles from '@/shared/map/OpenStreetMapTiles';
+import { CircleMarker, MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import { config } from '@/shared/config';
+import MapContainerResize from '@/shared/map/MapContainerResize';
 import 'leaflet/dist/leaflet.css';
 
 type Props = {
@@ -25,8 +26,9 @@ function Pin({ latitude, longitude, disabled, onChange }: Props) {
 }
 
 export default function ParkApprovalMap(props: Props) {
-  return <MapContainer center={[props.latitude, props.longitude]} zoom={17} maxZoom={19} minZoom={2} scrollWheelZoom={false} attributionControl={false} className="h-56 w-full rounded-lg border border-border" style={{ zIndex: 0 }}>
-    <OpenStreetMapTiles />
+  return <MapContainer center={[props.latitude, props.longitude]} zoom={17} maxZoom={19} minZoom={2} scrollWheelZoom={false} attributionControl={true} className="h-56 w-full rounded-lg border border-border" style={{ zIndex: 0 }}>
+    <MapContainerResize />
+    <TileLayer url={config.mapTileUrl} maxNativeZoom={19} maxZoom={19} attribution={'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">OpenStreetMap</a> contributors'} />
     <Pin {...props} />
   </MapContainer>;
 }
