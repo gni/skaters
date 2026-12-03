@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-color="blue" data-font-size="base">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f1115" />
+    <meta name="referrer" content="strict-origin" />
+    <script src="/theme-init.js"></script>
+    <style>
+      html { color-scheme: dark; background: var(--app-bg, #0f1115); }
+      html[data-theme="light"] { color-scheme: light; background: var(--app-bg, #f6f7f9); }
+    </style>
+    <meta name="description" content="Explore Skaters, an open source skateboarding project with a map of French skateparks, sample rides and simulated crew activity." />
+    <meta name="author" content="Lucian BLETAN" />
+    <link rel="canonical" href="https://gni.github.io/skaters/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/app-icon.svg" />
+    <title>Skaters demo | Skatepark map and skate sessions</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Skaters" />
+    <meta property="og:title" content="Skaters demo | Skatepark map and skate sessions" />
+    <meta property="og:description" content="Discover French skateparks and explore simulated rides and crew activity with the open source Skaters demo." />
+    <meta property="og:url" content="https://gni.github.io/skaters/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Skaters demo | Skatepark map and skate sessions" />
+    <meta name="twitter:description" content="Discover French skateparks and explore simulated rides and crew activity with the open source Skaters demo." />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": "https://gni.github.io/skaters/#demo",
+      "url": "https://gni.github.io/skaters/",
+      "name": "Skaters demo",
+      "inLanguage": "en",
+      "description": "Interactive demonstration of the Skaters skatepark map, ride recording and crew features with simulated personal data.",
+      "author": {
+        "@type": "Person",
+        "@id": "https://skaters.fr/#author",
+        "name": "Lucian BLETAN"
+      },
+      "about": {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://skaters.fr/#project",
+        "name": "Skaters",
+        "codeRepository": "https://github.com/gni/skaters",
+        "author": { "@id": "https://skaters.fr/#author" }
+      }
+    }
+    </script>
+  </head>
+  <body class="ds-app">
+    <div id="root"></div>
+    <noscript>
+      <p>JavaScript is required to use the interactive demo. Visit <a href="https://skaters.fr/">skaters.fr</a> for more information about the project.</p>
+    </noscript>
+    <script type="module" src="/src/demo/main.tsx"></script>
+  </body>
+</html>

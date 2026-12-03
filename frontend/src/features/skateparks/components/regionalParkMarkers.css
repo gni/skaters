@@ -1,0 +1,19 @@
+.ds-regional-park-marker {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 2px solid var(--ds-text-primary);
+  border-radius: 50%;
+  background: var(--ds-surface-primary);
+  color: var(--ds-text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 25%);
+  cursor: pointer;
+}
+
+.ds-regional-park-marker:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}

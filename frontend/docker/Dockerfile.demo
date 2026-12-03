@@ -1,0 +1,16 @@
+FROM node:26.13.1-alpine3.24
+
+WORKDIR /app
+RUN chown node:node /app
+
+COPY --chown=node:node package.json package-lock.json ./
+USER node
+RUN npm ci --include=dev --include=optional
+
+COPY --chown=node:node . .
+RUN npm run typecheck \
+    && ./node_modules/.bin/vite build --config vite.demo.config.ts --base /skaters/ \
+    && cp dist-demo/demo.html dist-demo/index.html
+
+EXPOSE 4173
+CMD ["./node_modules/.bin/vite", "preview", "--config", "vite.demo.config.ts", "--base", "/skaters/", "--host", "0.0.0.0", "--port", "4173", "--strictPort"]

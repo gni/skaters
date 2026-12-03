@@ -1,0 +1,84 @@
+services:
+  console-backend:
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+    build:
+      context: ./backend
+      dockerfile: docker/Dockerfile
+    user: app
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    ulimits:
+      core: 0
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+    env_file:
+      - ./backend/.env.console
+    environment:
+      SKATERS_SERVICE_SURFACE: private
+      ADMIN_API_ENABLED: 'true'
+      COOKIE_SECURE: 'true'
+      COOKIE_SAMESITE: strict
+      API_DOCS_ENABLED: 'false'
+      CORS_ORIGINS: '["${SKATERS_CONSOLE_ORIGIN:?Set SKATERS_CONSOLE_ORIGIN}"]'
+      LIVE_LOCATION_ENABLED: 'false'
+      MEETUPS_ENABLED: 'false'
+      GUARDIAN_PAIRING_ENABLED: 'false'
+      PUBLIC_REGISTRATION_ENABLED: 'false'
+      YOUTH_REGISTRATION_ENABLED: 'false'
+      SKATERS_DEV_BOOTSTRAP: '0'
+      SKATERS_SHARED_AUTH_LIMITS: '1'
+      SKATERS_MAINTENANCE_EXTERNAL: '1'
+      SKATERS_EMAIL_QUEUE_ENABLED: '0'
+      SKATERS_REDIS_PASSWORD: '${SKATERS_REDIS_PASSWORD:?Set SKATERS_REDIS_PASSWORD}'
+      REQUIRE_POSTGRESQL: 'true'
+      DATABASE_URL: postgresql+psycopg://skaters_runtime@db:5432/skaters
+      DATABASE_PASSWORD: '${POSTGRES_RUNTIME_PASSWORD:?Set POSTGRES_RUNTIME_PASSWORD}'
+      PGOPTIONS: '-c statement_timeout=5000 -c lock_timeout=2000'
+      FORWARDED_ALLOW_IPS: '172.30.240.10'
+    networks:
+      console-ingress:
+        ipv4_address: 172.30.240.11
+      database:
+      jobs:
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ['uvicorn', 'app.main:app', '--host', '172.30.240.11', '--port', '8000', '--no-access-log', '--workers', '1', '--limit-concurrency', '64', '--ws', 'none']
+    healthcheck:
+      test: ['CMD', 'python', '-c', "from http.client import HTTPConnection; c = HTTPConnection('172.30.240.11', 8000, timeout=3); c.request('GET', '/readyz', headers={'Host': '127.0.0.1'}); raise SystemExit(c.getresponse().status != 200)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  console-frontend:
+    build:
+      context: ./frontend
+      dockerfile: docker/Dockerfile.console
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - '127.0.0.1:3443:443'
+    volumes:
+      - ./certs-console:/run/skaters-tls:ro
+    networks:
+      console-ingress:
+        ipv4_address: 172.30.240.10
+    depends_on:
+      console-backend:
+        condition: service_healthy
+
+networks:
+  console-ingress:
+    ipam:
+      config:
+        - subnet: 172.30.240.0/24

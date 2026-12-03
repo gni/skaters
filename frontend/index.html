@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-color="blue" data-font-size="base">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f1115" />
+
+    <script src="/theme-init.js"></script>
+    <style>
+      html { color-scheme: dark; background: var(--app-bg, #0f1115); }
+      html[data-theme="light"] { color-scheme: light; background: var(--app-bg, #f6f7f9); }
+    </style>
+    <meta name="description" content="Find skateparks, record rides and keep a log of the parks you visit." />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <title>Skateparks | skaters.fr</title>
+  </head>
+  <body class="ds-app">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

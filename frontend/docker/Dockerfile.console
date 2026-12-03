@@ -1,0 +1,15 @@
+FROM node:26.13.1-alpine3.24 AS builder
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts --include=dev
+COPY . .
+RUN npm run build:console
+
+FROM alpine:3.24
+RUN apk add --no-cache nginx nginx-mod-http-headers-more \
+    && mkdir -p /etc/nginx/conf.d
+COPY docker/nginx.conf /etc/nginx/nginx.conf
+COPY docker/console.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/dist-console /usr/share/nginx/html
+EXPOSE 443
+CMD ["nginx", "-g", "daemon off;"]

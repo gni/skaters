@@ -1,0 +1,282 @@
+/* Standalone landing: default blue preset and neutral surfaces from
+   frontend/src/shared/styles/theme.css. No runtime application imports. */
+:root {
+  color-scheme: light;
+  --background: #f6f7f9;
+  --foreground: #20242b;
+  --muted-foreground: #626a77;
+  --secondary: #eef0f4;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --primary-text: #1d4ed8;
+  --primary-hover: color-mix(in oklch, var(--primary) 94%, var(--foreground));
+  --border: rgb(15 23 42 / .10);
+  --control-boundary: #818894;
+  --switch-thumb: #ffffff;
+  --ds-radius-lg: 8px;
+  --ds-button-size: 34px;
+  --ds-type-body: .875rem;
+  --ds-type-meta: .75rem;
+  --ds-type-display: 1.875rem;
+  /* Shared illustration palette: independent of the selected page theme. */
+  --art-outline: #78818d;
+  --art-ground: #78818d;
+  --art-upper: #313734;
+  --art-opening: #171b19;
+  --art-opening-edge: #62675e;
+  --art-stitch: #858b81;
+  --art-eyelet: #aeb0a4;
+  --art-laces: #e9e4d7;
+  --art-midsole: #e4ddcb;
+  --art-outsole: #88735b;
+  --art-sole-edge: #33362f;
+  --art-sole-detail: #b0a896;
+  --art-wheel: #d8d1bd;
+  --art-wheel-mark: #c0492c;
+  --art-deck: #515a65;
+  --art-deck-edge: #ba8351;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+}
+/* Change only the page palette, not the document color scheme or artwork. */
+.theme-toggle:checked ~ .page-shell {
+  --background: #0f1115;
+  --foreground: #f1f3f7;
+  --muted-foreground: #949ca9;
+  --secondary: #20252f;
+  --primary-text: #93b4ff;
+  --primary-hover: color-mix(in srgb, var(--primary) 94%, #000000);
+  --border: rgb(255 255 255 / .09);
+  --control-boundary: #677180;
+}
+@media (max-width: 47.999rem), (pointer: coarse) {
+  :root { --ds-button-size: 44px; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+.page-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--background);
+  color: var(--foreground);
+}
+.appearance-controls {
+  display: flex;
+  justify-content: flex-end;
+  padding: max(12px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
+}
+.theme-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--ds-button-size);
+  color: var(--muted-foreground);
+  font-size: var(--ds-type-meta);
+  cursor: pointer;
+  user-select: none;
+}
+.theme-toggle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.theme-track {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  flex: none;
+  border: 1px solid var(--control-boundary);
+  border-radius: 9px;
+  background: var(--control-boundary);
+}
+.theme-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--switch-thumb);
+}
+.theme-toggle:checked ~ .page-shell .theme-track { background: var(--primary); border-color: var(--primary); }
+.theme-toggle:checked ~ .page-shell .theme-track::after { transform: translateX(14px); }
+.theme-toggle:focus-visible ~ .page-shell .theme-track { outline: 2px solid var(--primary-text); outline-offset: 3px; }
+main {
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  padding: 12px max(20px, env(safe-area-inset-right)) 32px max(20px, env(safe-area-inset-left));
+}
+.landing { width: min(100%, 560px); text-align: center; }
+.skate-scene { position: relative; width: min(100%, 490px); margin-inline: auto; --stride:7.5s; }
+.illustration { display: block; width: 100%; height: auto; margin: 0 auto 24px; color: var(--art-outline); contain: paint; isolation: isolate; stroke-linecap: round; stroke-linejoin: round; }
+h1 { margin: 0; font-size: var(--ds-type-display); font-weight: 600; letter-spacing: -.035em; line-height: 1.2; overflow-wrap: break-word; }
+p { margin: 10px 0 0; color: var(--muted-foreground); font-size: var(--ds-type-body); line-height: 1.6; text-wrap: pretty; }
+.demo-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--ds-button-size);
+  margin-top: 20px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-lg);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: var(--ds-type-body);
+  font-weight: 600;
+  text-decoration: none;
+}
+.demo-link:focus-visible { outline: 2px solid var(--primary-text); outline-offset: 3px; }
+.demo-link:active { background: var(--primary-hover); }
+@media (hover: hover) and (pointer: fine) {
+  .demo-link:hover { background: var(--primary-hover); }
+  .motion-control:hover { background: var(--secondary); }
+}
+footer { padding: 16px max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); color: var(--muted-foreground); text-align: center; font-size: var(--ds-type-meta); line-height: 1.5; }
+.source-link { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--ds-button-size); color: inherit; text-decoration: none; }
+.source-link svg { flex: none; }
+.source-link:focus-visible { outline: 2px solid var(--primary-text); outline-offset: 3px; }
+.source-link:active { color: var(--foreground); }
+@media (hover: hover) and (pointer: fine) {
+  .source-link:hover { color: var(--foreground); }
+  .source-link:hover span { text-decoration: underline; text-underline-offset: 3px; }
+}
+.ground { stroke: var(--art-ground); stroke-width: 1.2; fill: none; }
+.ground-detail { stroke: var(--art-ground); stroke-width: 1.2; fill: none; }
+.truck { stroke: var(--art-outline); stroke-width: 3.5; fill: none; }
+.wheel-rim { fill: var(--art-wheel); stroke: var(--art-outline); stroke-width: 1.5; }
+.wheel-mark { fill: none; stroke: var(--art-wheel-mark); stroke-width: 3; stroke-linecap: butt; }
+.wheel-spoke { fill: none; stroke: var(--art-sole-edge); stroke-width: 1.2; }
+.wheel-hub { fill: var(--art-sole-edge); stroke: none; }
+.deck-top { fill: var(--art-deck); stroke: var(--art-outline); stroke-width: 1.5; }
+.deck-edge { fill: none; stroke: var(--art-deck-edge); stroke-width: 1.5; }
+.wind-line { fill: none; stroke: var(--art-ground); stroke-width: 1.2; opacity: 0; }
+.shoe-upper { fill: var(--art-upper); stroke: var(--art-outline); stroke-width: 1.5; }
+.shoe-opening { fill: var(--art-opening); stroke: var(--art-opening-edge); stroke-width: 1; }
+.shoe-panel { fill: none; stroke: var(--art-stitch); stroke-width: 1; }
+.shoe-stripe { fill: none; stroke: var(--art-laces); stroke-width: 2.5; }
+.eyelets { fill: none; stroke: var(--art-eyelet); stroke-width: 2.5; }
+.laces { fill: none; stroke: var(--art-laces); stroke-width: 1.4; }
+.midsole { fill: var(--art-midsole); stroke: var(--art-sole-edge); stroke-width: 1; }
+.outsole { fill: var(--art-outsole); stroke: var(--art-sole-edge); stroke-width: .9; }
+.sole-detail { fill: none; stroke: var(--art-sole-detail); stroke-width: .8; }
+.motion-toggle, .motion-control { display: none; }
+.motion-control { position: absolute; top: 0; right: 0; width: var(--ds-button-size); height: var(--ds-button-size); place-items: center; color: var(--muted-foreground); cursor: pointer; z-index: 1; user-select: none; border: 1px solid transparent; border-radius: var(--ds-radius-lg); }
+.motion-toggle:focus-visible + .motion-control { outline: 2px solid var(--primary-text); outline-offset: 2px; }
+.motion-control:active { background: var(--secondary); }
+.play-label { display: none; }
+.motion-toggle:checked + .motion-control .pause-label { display: none; }
+.motion-toggle:checked + .motion-control .play-label { display: block; }
+@media (forced-colors: active) {
+  .demo-link, .motion-control, .theme-track { border: 1px solid ButtonText; }
+  .theme-track::after { background: ButtonText; }
+  .theme-toggle:focus-visible ~ .page-shell .theme-track { outline: 2px solid Highlight; }
+  .demo-link:focus-visible, .source-link:focus-visible, .motion-toggle:focus-visible + .motion-control { outline: 2px solid Highlight; }
+}
+
+/* Rigid shoe silhouettes: no body parts, path morphing or anatomy simulation. */
+@media (prefers-reduced-motion:no-preference) {
+  .motion-toggle { display:block; position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); }
+  .motion-control { display:grid; }
+  .pushing-shoe { transform-box:view-box; transform-origin:0 0; animation:push var(--stride) linear infinite; }
+  .moving-ground { animation:road var(--stride) linear infinite; }
+  .wheel { transform-box:view-box; transform-origin:0 0; animation:turn var(--stride) linear infinite; }
+  .wind-line { animation:wind var(--stride) linear infinite; }
+  .wind-two,.wind-four { animation-name:wind-offset; }
+  .motion-toggle:checked ~ .illustration * { animation-play-state:paused; }
+}
+
+/* Continuous 7.5-second rolling cycle. Two pushes increase speed, followed
+   by 5.3 seconds of gradual free rolling. The next push begins while moving.
+   Each easing segment shares its endpoint velocity with the next segment.
+   Twenty-four pavement repeats and thirty wheel revolutions hide the reset. */
+@keyframes push {
+  0% { transform:translate(247px,130px) rotate(0deg); }
+  4% { transform:translate(262px,115px) rotate(-8deg); }
+  6% { transform:translate(262px,170px) rotate(0deg); animation-timing-function:cubic-bezier(.333333,.205128,.666667,.538462); }
+  12% { transform:translate(145px,170px) rotate(28deg); }
+  14% { transform:translate(160px,133px) rotate(16deg); }
+  16% { transform:translate(211px,108px) rotate(-5deg); }
+  17.3333333% { transform:translate(247px,104px) rotate(-6deg); }
+  18.6666667% { transform:translate(262px,115px) rotate(-8deg); }
+  20% { transform:translate(262px,170px) rotate(0deg); animation-timing-function:cubic-bezier(.333333,.290598,.666667,.623932); }
+  24% { transform:translate(145px,170px) rotate(28deg); }
+  25.3333333% { transform:translate(160px,133px) rotate(16deg); }
+  27.3333333% { transform:translate(211px,108px) rotate(-5deg); animation-timing-function:ease-out; }
+  29.3333333%,100% { transform:translate(247px,130px) rotate(0deg); }
+}
+@keyframes road {
+  0% { transform:translateX(0px); animation-timing-function:cubic-bezier(.333333,.348259,.666667,.681592); }
+  6% { transform:translateX(-75.375px); animation-timing-function:cubic-bezier(.333333,.205128,.666667,.538462); }
+  12% { transform:translateX(-192.375px); animation-timing-function:cubic-bezier(.333333,.342857,.666667,.676190); }
+  20% { transform:translateX(-402.375px); animation-timing-function:cubic-bezier(.333333,.290598,.666667,.623932); }
+  24% { transform:translateX(-519.375px); animation-timing-function:cubic-bezier(.333333,.340694,.666667,.674027); }
+  29.3333333% { transform:translateX(-691.572785px); animation-timing-function:cubic-bezier(.333333,0.47361156,.666667,0.80312514); }
+  100% { transform:translateX(-2261.9472px); }
+}
+@keyframes turn {
+  0% { transform:rotate(0deg); animation-timing-function:cubic-bezier(.333333,.348259,.666667,.681592); }
+  6% { transform:rotate(359.889115deg); animation-timing-function:cubic-bezier(.333333,.205128,.666667,.538462); }
+  12% { transform:rotate(918.522965deg); animation-timing-function:cubic-bezier(.333333,.342857,.666667,.676190); }
+  20% { transform:rotate(1921.199107deg); animation-timing-function:cubic-bezier(.333333,.290598,.666667,.623932); }
+  24% { transform:rotate(2479.832957deg); animation-timing-function:cubic-bezier(.333333,.340694,.666667,.674027); }
+  29.3333333% { transform:rotate(3302.016819deg); animation-timing-function:cubic-bezier(.333333,0.47361156,.666667,0.80312514); }
+  100% { transform:rotate(10800deg); }
+}
+/* Wind passes become progressively longer and fainter as the board coasts. */
+@keyframes wind {
+  0%,4% { transform:translateX(34px); opacity:0; }
+  10% { opacity:.38; }
+  16% { transform:translateX(-44px); opacity:0; }
+  17.3333333% { transform:translateX(34px); opacity:0; }
+  22.6666667% { opacity:.65; }
+  28% { transform:translateX(-44px); opacity:0; }
+  28.6666667% { transform:translateX(34px); opacity:0; }
+  32.957265% { opacity:.58; }
+  37.4871795% { transform:translateX(-44px); opacity:0; }
+  37.9401709% { transform:translateX(34px); opacity:0; }
+  42.9230769% { opacity:.48; }
+  48.3589744% { transform:translateX(-44px); opacity:0; }
+  48.8119658% { transform:translateX(34px); opacity:0; }
+  55.6068376% { opacity:.36; }
+  62.8547009% { transform:translateX(-44px); opacity:0; }
+  63.3076923% { transform:translateX(34px); opacity:0; }
+  72.8205128% { opacity:.20; }
+  85.5042735% { transform:translateX(-44px); opacity:0; }
+  85.957265% { transform:translateX(34px); opacity:0; }
+  92.7521368% { opacity:.15; }
+  100% { transform:translateX(-44px); opacity:0; }
+}
+@keyframes wind-offset {
+  0%,6.6666667% { transform:translateX(34px); opacity:0; }
+  13.3333333% { opacity:.32; }
+  18.6666667% { transform:translateX(-44px); opacity:0; }
+  20% { transform:translateX(34px); opacity:0; }
+  25.3333333% { opacity:.58; }
+  30.2393162% { transform:translateX(-44px); opacity:0; }
+  30.6923077% { transform:translateX(34px); opacity:0; }
+  34.7692308% { opacity:.52; }
+  40.2051282% { transform:translateX(-44px); opacity:0; }
+  40.6581197% { transform:translateX(34px); opacity:0; }
+  46.5470085% { opacity:.42; }
+  52.8888889% { transform:translateX(-44px); opacity:0; }
+  53.3418803% { transform:translateX(34px); opacity:0; }
+  61.042735% { opacity:.28; }
+  70.1025641% { transform:translateX(-44px); opacity:0; }
+  70.5555556% { transform:translateX(34px); opacity:0; }
+  80.0683761% { opacity:.12; }
+  90.9401709% { transform:translateX(-44px); opacity:0; }
+  91.3931624% { transform:translateX(34px); opacity:0; }
+  95.4700855% { opacity:.12; }
+  100% { transform:translateX(-44px); opacity:0; }
+}

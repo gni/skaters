@@ -1,0 +1,22 @@
+# Optional self-hosted map deployment.
+# Requires a separately provisioned internal skaters-maps network and local map services.
+services:
+  backend:
+    environment:
+      VALHALLA_ROUTE_URL: http://maps-routing:8002/route
+      REQUIRE_LOCAL_ROUTING: "true"
+    networks:
+      - maps
+
+  frontend:
+    build:
+      args:
+        VITE_MAP_TILE_URL: /maps/tiles/{z}/{x}/{y}.png
+        VITE_GEOCODER_BASE: /maps/geocoder
+    networks:
+      - maps
+
+networks:
+  maps:
+    external: true
+    name: skaters-maps

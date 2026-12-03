@@ -1,0 +1,61 @@
+@layer base {
+  :focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 3px; }
+  [tabindex='-1']:focus { outline: none; }
+  :is(button, select):not(:disabled) { cursor: pointer; }
+  :is(button, select):disabled { cursor: not-allowed; }
+  table, input[type='number'], time { font-variant-numeric: tabular-nums; }
+}
+
+@layer components {
+  .dreamer-map-pin {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    border: 1px solid var(--ds-border-strong);
+    border-radius: 50%;
+    background: var(--ds-surface-overlay);
+    color: var(--ds-text-primary);
+    box-shadow: 0 2px 6px #0003;
+  }
+  .dreamer-map-pin > svg { width: 1rem; height: 1rem; }
+  @media (hover: hover) and (pointer: fine) {
+    .dreamer-map-pin:not(.dreamer-map-pin--selected):hover { border-color: var(--ds-accent); }
+  }
+  .dreamer-map-pin--selected {
+    transform: scale(1.15);
+    background: var(--ds-accent);
+    color: var(--ds-text-on-accent);
+    border: 2px solid var(--ds-surface-overlay);
+    box-shadow: 0 0 0 2px var(--ds-accent), 0 4px 12px #0004;
+  }
+  .dreamer-position-pin {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid var(--ds-surface-overlay);
+    background: var(--ds-map-location);
+    box-shadow: 0 0 0 1px var(--ds-map-location);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dreamer-position-pin::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border: 1.5px solid var(--ds-map-location);
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      animation: dreamer-position-wave 3s ease-out infinite;
+    }
+    @keyframes dreamer-position-wave {
+      0% { transform: scale(1); opacity: .65; }
+      75%, 100% { transform: scale(2); opacity: 0; }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

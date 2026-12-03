@@ -1,0 +1,101 @@
+name: skaters-dev
+services:
+  dev-runtime:
+    image: postgres:17.12-alpine3.24
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PGPASSWORD: "${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD}"
+      POSTGRES_RUNTIME_PASSWORD: "${POSTGRES_RUNTIME_PASSWORD:?Set POSTGRES_RUNTIME_PASSWORD}"
+    volumes:
+      - ./backend/docker/postgres-dev-runtime.sql:/run/skaters/runtime.sql:ro
+    networks:
+      - database
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command:
+      - psql
+      - -X
+      - --no-password
+      - --host=db
+      - --username=postgres
+      - --dbname=skaters
+      - --set=ON_ERROR_STOP=1
+      - --file=/run/skaters/runtime.sql
+
+  backend:
+    depends_on:
+      dev-runtime:
+        condition: service_completed_successfully
+    env_file: !override
+      - "${SKATERS_DEV_BACKEND_ENV_FILE:-./backend/.env.dev}"
+    command:
+      - /bin/sh
+      - -ec
+      - >-
+        export PGOPTIONS="$${PGOPTIONS:+$$PGOPTIONS }-c statement_timeout=5000 -c lock_timeout=2000" &&
+        python -m app.schema_readiness &&
+        exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --root-path /api --reload --log-level info --no-access-log
+        --no-proxy-headers --ws websockets --ws-max-size 1024 --ws-max-queue 4 --ws-per-message-deflate false
+    environment:
+      WATCHFILES_FORCE_POLLING: "true"
+      SKATERS_DEV_BOOTSTRAP: "1"
+      LIVE_LOCATION_ENABLED: "true"
+      MEETUPS_ENABLED: "true"
+      GUARDIAN_PAIRING_ENABLED: "true"
+      PUBLIC_REGISTRATION_ENABLED: "true"
+      YOUTH_REGISTRATION_ENABLED: "true"
+      ADMIN_API_ENABLED: "true"
+      API_DOCS_ENABLED: "true"
+      DEV_ACCOUNT_EMAIL: "${DEV_ACCOUNT_EMAIL:-}"
+      DEV_ACCOUNT_PASSWORD: "${DEV_ACCOUNT_PASSWORD:-}"
+    volumes:
+      - ./backend/app:/app/app:ro
+      - ./backend/alembic:/app/alembic:ro
+      - ./backend/alembic.ini:/app/alembic.ini:ro
+
+  migrate:
+    env_file:
+      - "${SKATERS_DEV_BACKEND_ENV_FILE:-./backend/.env.dev}"
+    environment:
+      SKATERS_DEV_BOOTSTRAP: "1"
+    command:
+      - sh
+      - -ec
+      - alembic upgrade head && python -m app.bootstrap_dev
+
+  worker:
+    env_file: !override
+      - "${SKATERS_DEV_BACKEND_ENV_FILE:-./backend/.env.dev}"
+    environment:
+      WATCHFILES_FORCE_POLLING: "true"
+      SKATERS_DEV_BOOTSTRAP: "1"
+      LIVE_LOCATION_ENABLED: "true"
+      MEETUPS_ENABLED: "true"
+      GUARDIAN_PAIRING_ENABLED: "true"
+      PUBLIC_REGISTRATION_ENABLED: "true"
+      YOUTH_REGISTRATION_ENABLED: "true"
+      ADMIN_API_ENABLED: "true"
+      API_DOCS_ENABLED: "true"
+      DEV_ACCOUNT_EMAIL: "${DEV_ACCOUNT_EMAIL:-}"
+      DEV_ACCOUNT_PASSWORD: "${DEV_ACCOUNT_PASSWORD:-}"
+
+  frontend:
+    build:
+      target: development
+    ports: !override
+      - "${SKATERS_BIND_ADDRESS}:${SKATERS_HTTPS_PORT:-3000}:443"
+    environment:
+      API_PROXY_TARGET: http://backend:8000
+      SKATERS_TLS_DIR: /run/skaters-tls
+      CHOKIDAR_USEPOLLING: "true"
+      VITE_OPEN_METEO_ENABLED: "${VITE_OPEN_METEO_ENABLED:-true}"
+      VITE_OPEN_METEO_AIR_QUALITY_ENABLED: "${VITE_OPEN_METEO_AIR_QUALITY_ENABLED:-true}"
+    volumes:
+      - ./frontend/src:/app/src:ro
+      - ./frontend/public:/app/public:ro
+      - ./frontend/index.html:/app/index.html:ro

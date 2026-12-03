@@ -1,0 +1,377 @@
+[importlinter]
+root_package = app
+
+[importlinter:contract:shared]
+name = Shared infrastructure must not import business modules
+type = forbidden
+source_modules = app.shared
+forbidden_modules = app.modules
+allow_indirect_imports = True
+
+[importlinter:contract:admin]
+name = admin imports other domains through public contracts only
+type = forbidden
+source_modules = app.modules.admin
+forbidden_modules =
+    app.modules.auth.features
+    app.modules.auth.models
+    app.modules.auth.router
+    app.modules.auth.support
+    app.modules.friends.features
+    app.modules.friends.models
+    app.modules.friends.repo
+    app.modules.friends.router
+    app.modules.guardians.dependencies
+    app.modules.guardians.features
+    app.modules.guardians.models
+    app.modules.guardians.router
+    app.modules.location.features
+    app.modules.location.models
+    app.modules.location.repo
+    app.modules.location.router
+    app.modules.location.support
+    app.modules.meetups.features
+    app.modules.meetups.models
+    app.modules.meetups.router
+    app.modules.meetups.support
+    app.modules.rides.features
+    app.modules.rides.models
+    app.modules.rides.repo
+    app.modules.rides.router
+    app.modules.skateparks.features
+    app.modules.skateparks.geo
+    app.modules.skateparks.models
+    app.modules.skateparks.repo
+    app.modules.skateparks.router
+    app.modules.users.features
+    app.modules.users.models
+    app.modules.users.repo
+    app.modules.users.router
+allow_indirect_imports = True
+
+[importlinter:contract:auth]
+name = auth imports other domains through public contracts only
+type = forbidden
+source_modules = app.modules.auth
+forbidden_modules =
+    app.modules.admin.dependencies
+    app.modules.admin.features
+    app.modules.admin.models
+    app.modules.admin.router
+    app.modules.friends.features
+    app.modules.friends.models
+    app.modules.friends.repo
+    app.modules.friends.router
+    app.modules.guardians.dependencies
+    app.modules.guardians.features
+    app.modules.guardians.models
+    app.modules.guardians.router
+    app.modules.location.features
+    app.modules.location.models
+    app.modules.location.repo
+    app.modules.location.router
+    app.modules.location.support
+    app.modules.meetups.features
+    app.modules.meetups.models
+    app.modules.meetups.router
+    app.modules.meetups.support
+    app.modules.rides.features
+    app.modules.rides.models
+    app.modules.rides.repo
+    app.modules.rides.router
+    app.modules.skateparks.features
+    app.modules.skateparks.geo
+    app.modules.skateparks.models
+    app.modules.skateparks.repo
+    app.modules.skateparks.router
+    app.modules.users.features
+    app.modules.users.models
+    app.modules.users.repo
+    app.modules.users.router
+allow_indirect_imports = True
+
+[importlinter:contract:friends]
+name = friends imports other domains through public contracts only
+type = forbidden
+source_modules = app.modules.friends
+forbidden_modules =
+    app.modules.admin.dependencies
+    app.modules.admin.features
+    app.modules.admin.models
+    app.modules.admin.router
+    app.modules.auth.features
+    app.modules.auth.models
+    app.modules.auth.router
+    app.modules.auth.support
+    app.modules.guardians.dependencies
+    app.modules.guardians.features
+    app.modules.guardians.models
+    app.modules.guardians.router
+    app.modules.location.features
+    app.modules.location.models
+    app.modules.location.repo
+    app.modules.location.router
+    app.modules.location.support
+    app.modules.meetups.features
+    app.modules.meetups.models
+    app.modules.meetups.router
+    app.modules.meetups.support
+    app.modules.rides.features
+    app.modules.rides.models
+    app.modules.rides.repo
+    app.modules.rides.router
+    app.modules.skateparks.features
+    app.modules.skateparks.geo
+    app.modules.skateparks.models
+    app.modules.skateparks.repo
+    app.modules.skateparks.router
+    app.modules.users.features
+    app.modules.users.models
+    app.modules.users.repo
+    app.modules.users.router
+allow_indirect_imports = True
+
+[importlinter:contract:guardians]
+name = guardians imports other domains through public contracts only
+type = forbidden
+source_modules = app.modules.guardians
+forbidden_modules =
+    app.modules.admin.dependencies
+    app.modules.admin.features
+    app.modules.admin.models
+    app.modules.admin.router
+    app.modules.auth.features
+    app.modules.auth.models
+    app.modules.auth.router
+    app.modules.auth.support
+    app.modules.friends.features
+    app.modules.friends.models
+    app.modules.friends.repo
+    app.modules.friends.router
+    app.modules.location.features
+    app.modules.location.models
+    app.modules.location.repo
+    app.modules.location.router
+    app.modules.location.support
+    app.modules.meetups.features
+    app.modules.meetups.models
+    app.modules.meetups.router
+    app.modules.meetups.support
+    app.modules.rides.features
+    app.modules.rides.models
+    app.modules.rides.repo
+    app.modules.rides.router
+    app.modules.skateparks.features
+    app.modules.skateparks.geo
+    app.modules.skateparks.models
+    app.modules.skateparks.repo
+    app.modules.skateparks.router
+    app.modules.users.features
+    app.modules.users.models
+    app.modules.users.repo
+    app.modules.users.router
+allow_indirect_imports = True
+
+[importlinter:contract:location]
+name = location imports other domains through public contracts only
+type = forbidden
+source_modules = app.modules.location
+forbidden_modules =
+    app.modules.admin.dependencies
+    app.modules.admin.features
+    app.modules.admin.models
+    app.modules.admin.router
+    app.modules.auth.features
+    app.modules.auth.models
+    app.modules.auth.router
+    app.modules.auth.support
+    app.modules.friends.features
+    app.modules.friends.models
+    app.modules.friends.repo
+    app.modules.friends.router
+    app.modules.guardians.dependencies
+    app.modules.guardians.features
+    app.modules.guardians.models
+    app.modules.guardians.router
+    app.modules.meetups.features
+    app.modules.meetups.models
+    app.modules.meetups.router
+    app.modules.meetups.support
+    app.modules.rides.features
+    app.modules.rides.models
+    app.modules.rides.repo
+    app.modules.rides.router
+    app.modules.skateparks.features
+    app.modules.skateparks.geo
+    app.modules.skateparks.models
+    app.modules.skateparks.repo
+    app.modules.skateparks.router
+    app.modules.users.features
+    app.modules.users.models
+    app.modules.users.repo
+    app.modules.users.router
+allow_indirect_imports = True
+
+[importlinter:contract:meetups]
+name = meetups imports other domains through public contracts only
+type = forbidden
+source_modules = app.modules.meetups
+forbidden_modules =
+    app.modules.admin.dependencies
+    app.modules.admin.features
+    app.modules.admin.models
+    app.modules.admin.router
+    app.modules.auth.features
+    app.modules.auth.models
+    app.modules.auth.router
+    app.modules.auth.support
+    app.modules.friends.features
+    app.modules.friends.models
+    app.modules.friends.repo
+    app.modules.friends.router
+    app.modules.guardians.dependencies
+    app.modules.guardians.features
+    app.modules.guardians.models
+    app.modules.guardians.router
+    app.modules.location.features
+    app.modules.location.models
+    app.modules.location.repo
+    app.modules.location.router
+    app.modules.location.support
+    app.modules.rides.features
+    app.modules.rides.models
+    app.modules.rides.repo
+    app.modules.rides.router
+    app.modules.skateparks.features
+    app.modules.skateparks.geo
+    app.modules.skateparks.models
+    app.modules.skateparks.repo
+    app.modules.skateparks.router
+    app.modules.users.features
+    app.modules.users.models
+    app.modules.users.repo
+    app.modules.users.router
+allow_indirect_imports = True
+
+[importlinter:contract:rides]
+name = rides imports other domains through public contracts only
+type = forbidden
+source_modules = app.modules.rides
+forbidden_modules =
+    app.modules.admin.dependencies
+    app.modules.admin.features
+    app.modules.admin.models
+    app.modules.admin.router
+    app.modules.auth.features
+    app.modules.auth.models
+    app.modules.auth.router
+    app.modules.auth.support
+    app.modules.friends.features
+    app.modules.friends.models
+    app.modules.friends.repo
+    app.modules.friends.router
+    app.modules.guardians.dependencies
+    app.modules.guardians.features
+    app.modules.guardians.models
+    app.modules.guardians.router
+    app.modules.location.features
+    app.modules.location.models
+    app.modules.location.repo
+    app.modules.location.router
+    app.modules.location.support
+    app.modules.meetups.features
+    app.modules.meetups.models
+    app.modules.meetups.router
+    app.modules.meetups.support
+    app.modules.skateparks.features
+    app.modules.skateparks.geo
+    app.modules.skateparks.models
+    app.modules.skateparks.repo
+    app.modules.skateparks.router
+    app.modules.users.features
+    app.modules.users.models
+    app.modules.users.repo
+    app.modules.users.router
+allow_indirect_imports = True
+
+[importlinter:contract:skateparks]
+name = skateparks imports other domains through public contracts only
+type = forbidden
+source_modules = app.modules.skateparks
+forbidden_modules =
+    app.modules.admin.dependencies
+    app.modules.admin.features
+    app.modules.admin.models
+    app.modules.admin.router
+    app.modules.auth.features
+    app.modules.auth.models
+    app.modules.auth.router
+    app.modules.auth.support
+    app.modules.friends.features
+    app.modules.friends.models
+    app.modules.friends.repo
+    app.modules.friends.router
+    app.modules.guardians.dependencies
+    app.modules.guardians.features
+    app.modules.guardians.models
+    app.modules.guardians.router
+    app.modules.location.features
+    app.modules.location.models
+    app.modules.location.repo
+    app.modules.location.router
+    app.modules.location.support
+    app.modules.meetups.features
+    app.modules.meetups.models
+    app.modules.meetups.router
+    app.modules.meetups.support
+    app.modules.rides.features
+    app.modules.rides.models
+    app.modules.rides.repo
+    app.modules.rides.router
+    app.modules.users.features
+    app.modules.users.models
+    app.modules.users.repo
+    app.modules.users.router
+allow_indirect_imports = True
+
+[importlinter:contract:users]
+name = users imports other domains through public contracts only
+type = forbidden
+source_modules = app.modules.users
+forbidden_modules =
+    app.modules.admin.dependencies
+    app.modules.admin.features
+    app.modules.admin.models
+    app.modules.admin.router
+    app.modules.auth.features
+    app.modules.auth.models
+    app.modules.auth.router
+    app.modules.auth.support
+    app.modules.friends.features
+    app.modules.friends.models
+    app.modules.friends.repo
+    app.modules.friends.router
+    app.modules.guardians.dependencies
+    app.modules.guardians.features
+    app.modules.guardians.models
+    app.modules.guardians.router
+    app.modules.location.features
+    app.modules.location.models
+    app.modules.location.repo
+    app.modules.location.router
+    app.modules.location.support
+    app.modules.meetups.features
+    app.modules.meetups.models
+    app.modules.meetups.router
+    app.modules.meetups.support
+    app.modules.rides.features
+    app.modules.rides.models
+    app.modules.rides.repo
+    app.modules.rides.router
+    app.modules.skateparks.features
+    app.modules.skateparks.geo
+    app.modules.skateparks.models
+    app.modules.skateparks.repo
+    app.modules.skateparks.router
+allow_indirect_imports = True
+

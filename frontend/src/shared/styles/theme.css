@@ -1,0 +1,246 @@
+/* Runtime appearance tokens. Keep theme selection on the document root. */
+@layer theme {
+  :root {
+    color-scheme: light;
+    --background: #f6f7f9;
+    --foreground: #20242b;
+    --app-bg: var(--background);
+    --card: #ffffff;
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --secondary: #eef0f4;
+    --secondary-foreground: var(--foreground);
+    --muted: var(--secondary);
+    --muted-foreground: #626a77;
+    --secondary-text: #454c58;
+    --ds-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23626a77' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --ds-shadow-sheet: 0 -6px 20px rgb(0 0 0 / .08);
+    --accent: var(--secondary);
+    --accent-foreground: var(--foreground);
+    --border: rgb(15 23 42 / .10);
+    --input: rgb(15 23 42 / .20);
+    --control-boundary: #818894;
+    --neutral-hover: var(--secondary);
+    --scrim: oklch(0.12 0.015 250 / 0.6);
+    --destructive: oklch(0.49 0.19 25);
+    --destructive-foreground: oklch(0.99 0.002 240);
+    --success: #166534;
+    --success-bg: #f0fdf4;
+    --warning: #854d0e;
+    --warning-bg: #fffbeb;
+    --danger-bg: #fef2f2;
+
+    /* Blue is the default. Keep action, text and focus colors distinct. */
+    --palette-blue: #2563eb;
+    --palette-emerald: #047857;
+    --palette-rose: #be185d;
+    --palette-orange: #c2410c;
+    --palette-navy: #001a70;
+    --palette-azure: #0369a1;
+    --palette-violet: #7c3aed;
+    --location-blue: var(--palette-blue);
+    --location-emerald: var(--palette-emerald);
+    --location-rose: var(--palette-rose);
+    --location-orange: var(--palette-orange);
+    --location-navy: var(--palette-navy);
+    --location-azure: var(--palette-azure);
+    --location-violet: var(--palette-violet);
+    --location-check: #ffffff;
+    --primary: var(--palette-blue);
+    --primary-foreground: #ffffff;
+    --primary-text: #1d4ed8;
+    --ring: var(--primary-text);
+    --primary-hover: color-mix(in oklch, var(--primary) 94%, var(--foreground));
+    --primary-subtle: color-mix(in oklch, var(--primary) 11%, var(--background));
+
+    --radius: 12px;
+    --elevation-card: none;
+    --elevation-overlay: 0 12px 32px oklch(0.12 0.015 250 / 0.12);
+    --ds-shadow-control-primary: inset 0 1px 0 rgb(255 255 255 / .12);
+    --ds-shadow-control-secondary: none;
+    --ds-shadow-control-input: none;
+    --ds-shadow-control-thumb: none;
+    --ui-text-xs: .75rem;
+    --ui-text-sm: .8125rem;
+    --ui-text-base: .875rem;
+    --ui-text-lg: 1rem;
+    --ui-text-xl: 1.125rem;
+    --ui-text-2xl: 1.375rem;
+    --ui-text-display: 1.875rem;
+
+    /* Compatibility bridge: existing DS components consume the same theme. */
+    --ds-space-1: .25rem;
+    --ds-space-1-5: .375rem;
+    --ds-space-2: .5rem;
+    --ds-space-3: .75rem;
+    --ds-space-4: 1rem;
+    --ds-space-5: 1.25rem;
+    --ds-space-6: 1.5rem;
+    --ds-space-7: 1.75rem;
+    --ds-space-8: 2rem;
+    --ds-space-9: 2.25rem;
+    --ds-space-10: 2.5rem;
+    --ds-space-11: 2.75rem;
+    --ds-space-12: 3rem;
+    --ds-radius-sm: 4px;
+    --ds-radius-md: 6px;
+    --ds-radius-lg: 8px;
+    --ds-radius-xl: 12px;
+    --ds-radius-2xl: var(--ds-radius-xl);
+    --ds-type-display: var(--ui-text-display);
+    --ds-type-page-title: var(--ui-text-2xl);
+    --ds-type-section: var(--ui-text-lg);
+    --ds-type-body: var(--ui-text-base);
+    --ds-type-compact: var(--ui-text-sm);
+    --ds-type-label: var(--ui-text-sm);
+    --ds-type-meta: var(--ui-text-xs);
+    --ds-ease-out: cubic-bezier(.2, .75, .25, 1);
+    --ds-motion-fast: 120ms;
+    --ds-motion-standard: 180ms;
+    --ds-z-chrome: 20;
+    --ds-z-menu: 45;
+    --ds-z-skip-link: 60;
+    --ds-z-toast: 1100;
+    /* Workspace-local layers, independent of Leaflet's internal panes. */
+    --ds-z-map-directory: 5;
+    --ds-z-map-sheet: 15;
+    --ds-z-map-panel: 20;
+    --ds-z-map-placement: 800;
+    --ds-surface-canvas: var(--app-bg);
+    --ds-surface-primary: var(--card);
+    --ds-surface-secondary: var(--secondary);
+    --ds-surface-overlay: var(--popover);
+    --ds-surface-backdrop: var(--scrim);
+    --ds-text-primary: var(--foreground);
+    --ds-text-secondary: var(--secondary-text);
+    --ds-text-muted: var(--muted-foreground);
+    --ds-text-on-accent: var(--primary-foreground);
+    --ds-border-subtle: var(--border);
+    --ds-border-default: var(--input);
+    --ds-border-strong: var(--control-boundary);
+    --ds-control-boundary: var(--control-boundary);
+    --ds-hover-bg: var(--neutral-hover);
+    --ds-shadow-overlay: var(--elevation-overlay);
+    --ds-shadow-card: var(--elevation-card);
+    --ds-accent: var(--primary);
+    --ds-accent-hover: var(--primary-hover);
+    --ds-accent-text: var(--primary-text);
+    --ds-focus: var(--ring);
+    --ds-selection-bg: var(--primary-subtle);
+    --ds-map-location: var(--location-emerald);
+    --ds-status-success: var(--success);
+    --ds-status-success-bg: var(--success-bg);
+    --ds-status-warning: var(--warning);
+    --ds-status-warning-bg: var(--warning-bg);
+    --ds-status-danger: var(--destructive);
+    --ds-status-danger-bg: var(--danger-bg);
+    --ds-viz-1: #1d4ed8;
+    --ds-viz-2: #0f766e;
+    --ds-viz-3: #92400e;
+    --ds-viz-4: #6d28d9;
+    --ds-viz-5: #be123c;
+    --ds-viz-6: #3f3f46;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --background: #0f1115;
+    --foreground: #f1f3f7;
+    --card: #15181e;
+    --popover: #1b1f27;
+    --secondary: #20252f;
+    --muted-foreground: #949ca9;
+    --secondary-text: #b7bfcc;
+    --ds-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23949ca9' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --ds-shadow-sheet: 0 -8px 24px rgb(0 0 0 / .22);
+    --border: rgb(255 255 255 / .09);
+    --input: oklch(0.42 0.018 264);
+    --control-boundary: #677180;
+    --neutral-hover: rgb(255 255 255 / .06);
+    --scrim: oklch(0.06 0.01 250 / 0.72);
+    --palette-blue: #2563eb;
+    --palette-emerald: #047857;
+    --palette-rose: #d91843;
+    --palette-orange: #c2410c;
+    --palette-navy: #3b4cc0;
+    --palette-azure: #0369a1;
+    --palette-violet: #d8b4fe;
+    --location-blue: #93b4ff;
+    --location-emerald: #6ee7b7;
+    --location-rose: #fda4af;
+    --location-orange: #fb923c;
+    --location-navy: #a5b4fc;
+    --location-azure: #7dd3fc;
+    --location-violet: var(--palette-violet);
+    --location-check: #15181e;
+    --primary-foreground: #ffffff;
+    --primary-text: #93b4ff;
+    --primary-hover: color-mix(in srgb, var(--primary) 94%, #000000);
+    --primary-subtle: color-mix(in srgb, var(--primary) 16%, transparent);
+    --destructive: oklch(0.78 0.12 25);
+    --destructive-foreground: oklch(0.12 0.015 250);
+    --success: #86efac;
+    --success-bg: #052e16;
+    --warning: #fcd34d;
+    --warning-bg: #451a03;
+    --danger-bg: #450a0a;
+    --elevation-card: none;
+    --elevation-overlay: 0 12px 32px oklch(0 0 0 / 0.35);
+    --ds-shadow-control-secondary: inset 0 1px 0 rgb(255 255 255 / .05);
+    --ds-shadow-control-input: inset 0 1px 2px rgb(0 0 0 / .12);
+    --ds-viz-1: #93c5fd;
+    --ds-viz-2: #5eead4;
+    --ds-viz-3: #fcd34d;
+    --ds-viz-4: #c4b5fd;
+    --ds-viz-5: #fda4af;
+    --ds-viz-6: #d4d4d8;
+  }
+
+  :root[data-color='blue'] {
+    --primary: var(--palette-blue);
+    --primary-text: #1d4ed8;
+  }
+  :root[data-color='emerald'] {
+    --primary: var(--palette-emerald);
+    --primary-text: #065f46;
+  }
+  :root[data-color='rose'] {
+    --primary: var(--palette-rose);
+    --primary-text: #9d174d;
+  }
+  :root[data-color='orange'] {
+    --primary: var(--palette-orange);
+    --primary-text: #9a3412;
+  }
+  :root[data-color='navy'] {
+    --primary: var(--palette-navy);
+    --primary-text: #001a70;
+  }
+  :root[data-color='azure'] {
+    --primary: var(--palette-azure);
+    --primary-text: #075985;
+  }
+
+  :root[data-location-color='violet'] { --ds-map-location: var(--location-violet); }
+  :root[data-location-color='blue'] { --ds-map-location: var(--location-blue); }
+  :root[data-location-color='emerald'] { --ds-map-location: var(--location-emerald); }
+  :root[data-location-color='rose'] { --ds-map-location: var(--location-rose); }
+  :root[data-location-color='orange'] { --ds-map-location: var(--location-orange); }
+  :root[data-location-color='navy'] { --ds-map-location: var(--location-navy); }
+  :root[data-location-color='azure'] { --ds-map-location: var(--location-azure); }
+
+  :root[data-theme='dark'][data-color='blue'] { --primary-text: #93b4ff; }
+  :root[data-theme='dark'][data-color='emerald'] { --primary-text: #6ee7b7; }
+  :root[data-theme='dark'][data-color='rose'] { --primary-text: #fda4af; }
+  :root[data-theme='dark'][data-color='orange'] { --primary-text: #fb923c; }
+  :root[data-theme='dark'][data-color='navy'] { --primary-text: #a5b4fc; }
+  :root[data-theme='dark'][data-color='azure'] { --primary-text: #7dd3fc; }
+
+}
+
+@layer base {
+  :root[data-font-size='sm'] { font-size: 87.5%; }
+  :root[data-font-size='base'] { font-size: 100%; }
+  :root[data-font-size='lg'] { font-size: 112.5%; }
+}

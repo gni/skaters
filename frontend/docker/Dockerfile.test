@@ -1,0 +1,17 @@
+FROM node:26.13.1-alpine3.24
+
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+WORKDIR /app
+RUN chown node:node /app
+COPY --chown=node:node package.json package-lock.json ./
+COPY --chown=node:node browser-tests/package.json browser-tests/package-lock.json ./browser-tests/
+USER node
+RUN npm ci --include=dev && npm --prefix browser-tests ci --include=dev
+
+USER root
+RUN apk add --no-cache chromium font-dejavu && test -x /usr/bin/chromium
+ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium
+
+COPY --chown=node:node . .
+USER node
+CMD ["npm", "--prefix", "browser-tests", "test", "--", "--reporter=line"]

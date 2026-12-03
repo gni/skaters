@@ -1,0 +1,106 @@
+@import 'tailwindcss' source(none);
+@import './foundation.css';
+@source '../../';
+@source not '../../features/admin';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme static inline {
+  --color-app-bg: var(--app-bg);
+  --color-background: var(--background);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-text: var(--primary-text);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --text-xs: var(--ui-text-xs);
+  --text-sm: var(--ui-text-sm);
+  --text-base: var(--ui-text-base);
+  --text-lg: var(--ui-text-lg);
+  --text-xl: var(--ui-text-xl);
+  --text-2xl: var(--ui-text-2xl);
+  --radius-3xl: var(--radius);
+  --color-canvas: var(--ds-surface-canvas);
+  --color-surface: var(--ds-surface-primary);
+  --color-surface-subtle: var(--ds-surface-secondary);
+  --color-surface-overlay: var(--ds-surface-overlay);
+  --color-scrim: var(--ds-surface-backdrop);
+  --color-border: var(--border);
+  --color-border-strong: var(--ds-border-default);
+  --color-control-border: var(--ds-border-default);
+  --color-ink: var(--ds-text-primary);
+  --color-ink-muted: var(--ds-text-secondary);
+  --color-ink-subtle: var(--ds-text-muted);
+  --color-accent: var(--accent);
+  /* Compatibility aliases for existing components. */
+  --color-accent-ink: var(--primary-foreground);
+  --color-accent-hover: var(--primary-hover);
+  --color-accent-ring: var(--ring);
+  --color-accent-subtle: var(--primary-subtle);
+  --color-accent-text: var(--primary-text);
+  --color-success: var(--ds-status-success);
+  --color-success-bg: var(--ds-status-success-bg);
+  --color-warning: var(--ds-status-warning);
+  --color-warning-bg: var(--ds-status-warning-bg);
+  --color-danger: var(--ds-status-danger);
+  --color-danger-hover: var(--ds-status-danger);
+  --color-danger-bg: var(--ds-status-danger-bg);
+  --color-viz-1: var(--ds-viz-1);
+  --color-viz-2: var(--ds-viz-2);
+  --color-viz-3: var(--ds-viz-3);
+  --color-viz-4: var(--ds-viz-4);
+  --color-viz-5: var(--ds-viz-5);
+  --radius-sm: var(--ds-radius-sm);
+  --radius-md: var(--ds-radius-md);
+  --radius-lg: var(--ds-radius-lg);
+  --radius-xl: var(--ds-radius-xl);
+  --radius-2xl: var(--ds-radius-2xl);
+  --shadow-card: var(--elevation-card);
+  --shadow-panel: var(--elevation-overlay);
+  --spacing: var(--ds-space-1);
+}
+
+html[data-theme-switching], html[data-theme-switching] *,
+html[data-theme-switching] *::before, html[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+@layer components {
+  .workspace-scrim {
+    position: fixed;
+    inset: 0;
+    background-color: var(--ds-surface-backdrop);
+    backdrop-filter: none;
+  }
+  .map-row:disabled { opacity: .5; pointer-events: none; }
+  .map-row { background: transparent; color: var(--color-ink); transition: background-color var(--ds-motion-fast) var(--ds-ease-out), color var(--ds-motion-fast) var(--ds-ease-out); }
+  .map-row:active:not(:disabled):not([aria-pressed='true']) { background: var(--color-surface-subtle); }
+  .map-row[aria-pressed='true'] { background: var(--color-accent-subtle); color: var(--color-accent-text); }
+  @media (hover: hover) and (pointer: fine) {
+    .map-row:hover:not(:disabled):not([aria-pressed='true']) { background: var(--color-surface-subtle); }
+  }
+  .offline-park-option:active:not(:disabled):not([aria-pressed='true']) { background: var(--ds-surface-secondary); }
+  .offline-park-option:focus-visible { outline: 2px solid var(--ds-control-focus); outline-offset: -2px; }
+  @media (hover: hover) and (pointer: fine) {
+    .offline-park-option:hover:not(:disabled):not([aria-pressed='true']) { background: var(--ds-surface-secondary); }
+  }
+  .map-row:focus-visible { outline: 2px solid var(--color-accent-ring); outline-offset: -2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .map-row { transition: none; }
+  }
+}
+

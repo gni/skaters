@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+websockets
+watchfiles
+pydantic[email]
+pydantic-settings
+sqlalchemy[asyncio]
+aiosqlite
+alembic
+python-dotenv
+passlib[bcrypt]
+PyJWT[crypto]==2.15.1
+slowapi
+psycopg[binary]
+redis==8.1.0
+cryptography==50.0.2

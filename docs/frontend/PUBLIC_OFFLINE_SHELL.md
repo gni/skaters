@@ -1,0 +1,9 @@
+# Public web offline shell
+
+The public Vite build generates a versioned service worker from an explicit static asset allowlist. Native and private-console builds do not generate or register this worker. Installation fetches artifacts without credentials and rejects redirects, altered content, oversized bodies, explicitly private responses and responses that vary on authentication or cookies. Only build-verified bytes and selected content/security headers enter the shell cache. The manifest is limited to 160 files and 12 MiB. Generated installation icons are included when present in the build output.
+
+Navigation uses the network first and can return the verified public entry document when the network is unavailable. Runtime API responses, authenticated data, mutations, live location, third-party resources and private-console requests are never added to this cache. Public park information already retained in the bounded recent-park cache can be displayed read-only without pretending authentication has succeeded. Offline park details may be outdated; no additional offline map downloads are triggered by the service worker.
+
+Updates wait for previously controlled tabs to close. There is no automatic skipWaiting, clients.claim or forced navigation. Existing recording and unsaved-work protections remain in place. Save work and close all controlled tabs before applying a waiting shell update.
+
+The shell does not supply offline authentication or guarantee uninterrupted GPS recording. An instance must serve the public build artifacts consistently and retain its applicable security headers. Actual browser installation, offline startup, account separation, multi-tab update behavior and console isolation require owner-side acceptance. Automated worker fixtures are included but their consolidated regression run remains pending.

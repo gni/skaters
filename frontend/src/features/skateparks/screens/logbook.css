@@ -1,0 +1,41 @@
+@layer components {
+  .ds-journal { display: grid; align-content: start; gap: var(--ds-space-6); min-inline-size: 0; }
+  .ds-journal-action { max-inline-size: 100%; white-space: normal; }
+  .ds-journal-action svg { flex: none; }
+  .ds-journal-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+  .ds-journal-metric { padding: var(--ds-space-3) var(--ds-space-4); min-inline-size: 0; }
+  .ds-journal-metric + .ds-journal-metric { border-inline-start: 1px solid var(--border); }
+  .ds-journal-metric dt { display: flex; align-items: flex-start; gap: var(--ds-space-2); color: var(--ds-text-muted); font-size: var(--ds-type-compact); font-weight: 500; }
+  .ds-journal-metric dt svg { width: 1rem; height: 1rem; flex: none; margin-block-start: .125rem; }
+  .ds-journal-metric dd { margin-block-start: var(--ds-space-2); color: var(--foreground); font-size: var(--ds-type-page-title); line-height: 1.25; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .ds-journal-note { padding: var(--ds-space-2) var(--ds-space-4); color: var(--ds-text-muted); font-size: var(--ds-type-meta); }
+  .ds-journal-history { min-inline-size: 0; }
+  .ds-journal-history-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-3); padding-block-end: var(--ds-space-4); }
+  .ds-journal-history-header p { color: var(--ds-text-muted); font-size: var(--ds-type-compact); margin-block-start: var(--ds-space-1); }
+  .ds-journal-list { list-style: none; padding: 0; margin: 0; border: 1px solid var(--ds-border-subtle); border-radius: var(--ds-radius-xl); background: var(--ds-surface-overlay); }
+  .ds-journal-row { display: flex; align-items: center; gap: var(--ds-space-3); min-inline-size: 0; padding: var(--ds-space-3) var(--ds-space-4); }
+  .ds-journal-list > li:first-child > .ds-journal-row { border-start-start-radius: var(--ds-radius-xl); border-start-end-radius: var(--ds-radius-xl); }
+  .ds-journal-list > li:last-child > .ds-journal-row { border-end-start-radius: var(--ds-radius-xl); border-end-end-radius: var(--ds-radius-xl); }
+  .ds-journal-list > li + li { border-block-start: 1px solid var(--border); }
+  .ds-journal-link { color: inherit; text-decoration: none; transition: background-color var(--ds-motion-fast); touch-action: manipulation; }
+  .ds-journal-link:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: -2px; }
+  .ds-journal-link:active { background: var(--ds-selection-bg); }
+  .ds-journal-row-arrow { inline-size: .875rem; block-size: .875rem; flex: none; color: var(--ds-text-muted); }
+  .ds-journal-spot-copy { min-inline-size: 0; flex: 1; }
+  .ds-journal-spot-copy h3 { font-size: var(--ds-type-compact); line-height: 1.45; font-weight: 600; overflow-wrap: anywhere; }
+  .ds-journal-spot-copy p { display: flex; gap: var(--ds-space-1); align-items: center; margin-block-start: var(--ds-space-1); color: var(--ds-text-muted); font-size: var(--ds-type-meta); overflow-wrap: anywhere; }
+  .ds-journal-spot-copy p svg { inline-size: .875rem; block-size: .875rem; flex: none; }
+  .ds-journal-visit { flex: none; max-inline-size: 35%; text-align: end; display: grid; gap: var(--ds-space-1); }
+  .ds-journal-visit strong { font-size: var(--ds-type-section); font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .ds-journal-visit span { color: var(--ds-text-muted); font-size: var(--ds-type-meta); }
+  .ds-journal-footer { display: grid; justify-items: center; gap: var(--ds-space-3); padding-block: var(--ds-space-5); }
+  @media (hover: hover) and (pointer: fine) {
+    .ds-journal-link:hover { background: var(--ds-surface-secondary); }
+    .ds-journal-link:hover .ds-journal-row-arrow { color: var(--ds-accent-text); }
+  }
+  @media (max-width: 32rem) {
+    .ds-journal-history-header > div { flex-basis: 100%; }
+    .ds-journal-row { gap: var(--ds-space-2); }
+  }
+  @media (prefers-reduced-motion: reduce) { .ds-journal-link { transition: none; } }
+}

@@ -1,0 +1,33 @@
+@import 'tailwindcss' source(none);
+@import '../../shared/styles/dreamer.css';
+@import '../../shared/styles/foundation.css';
+@import './console.css';
+@source './';
+@source '../../shared';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  --color-line: var(--border);
+  --color-control: var(--input);
+  --color-focus: var(--ring);
+  --color-highlight: var(--warning);
+}
+
+:root {
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--foreground) 25%, transparent) transparent;
+}
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+  background: var(--app-bg);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection { background: var(--primary-subtle); color: var(--foreground); }

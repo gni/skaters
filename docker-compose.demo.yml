@@ -1,0 +1,20 @@
+name: skaters-demo
+
+services:
+  demo:
+    build:
+      context: ./frontend
+      dockerfile: docker/Dockerfile.demo
+    init: true
+    environment:
+      SKATERS_TLS_DIR: /run/skaters-tls
+    volumes:
+      - ./certs:/run/skaters-tls:ro
+    ports:
+      - "${SKATERS_DEMO_BIND_ADDRESS:-127.0.0.1}:${SKATERS_DEMO_PORT:-4173}:4173"
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('node:https').get('https://127.0.0.1:4173/skaters/', { ca: require('node:fs').readFileSync('/run/skaters-tls/fullchain.pem') }, response => { response.resume(); if (response.statusCode !== 200) process.exitCode = 1; }).on('error', error => { console.error(error.message); process.exitCode = 1; })"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

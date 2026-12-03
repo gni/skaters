@@ -1,0 +1,7 @@
+services:
+  frontend-tests:
+    build:
+      context: ./frontend
+      dockerfile: docker/Dockerfile.test
+    init: true
+    shm_size: 1gb

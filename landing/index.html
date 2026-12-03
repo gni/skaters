@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Trouvez des skateparks, enregistrez vos sessions et retrouvez vos potes avec Skaters, un projet open source.">
+  <meta name="author" content="Lucian BLETAN">
+  <meta name="referrer" content="strict-origin">
+  <link rel="canonical" href="https://skaters.fr/">
+  <title>Skaters.fr | Skateparks, spots et sessions de skate</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Skaters">
+  <meta property="og:title" content="Skaters.fr | Skateparks, spots et sessions de skate">
+  <meta property="og:description" content="Le skate, les spots et les sessions entre potes. Un projet open source.">
+  <meta property="og:url" content="https://skaters.fr/">
+  <meta property="og:locale" content="fr_FR">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Skaters.fr | Skateparks, spots et sessions de skate">
+  <meta name="twitter:description" content="Le skate, les spots et les sessions entre potes. Un projet open source.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://skaters.fr/#website",
+    "url": "https://skaters.fr/",
+    "name": "Skaters",
+    "inLanguage": "fr",
+    "description": "Carte des skateparks, enregistrement des sessions et rencontres entre skateurs.",
+    "author": {
+      "@type": "Person",
+      "@id": "https://skaters.fr/#author",
+      "name": "Lucian BLETAN"
+    },
+    "about": {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://skaters.fr/#project",
+      "name": "Skaters",
+      "codeRepository": "https://github.com/gni/skaters",
+      "author": { "@id": "https://skaters.fr/#author" }
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+</head>
+<body>
+  <input class="theme-toggle" type="checkbox" id="dark-theme" role="switch" autocomplete="off">
+  <div class="page-shell">
+  <header class="appearance-controls">
+    <label class="theme-switch" for="dark-theme">
+      <span class="theme-track" aria-hidden="true"></span>
+      <span>Mode sombre</span>
+    </label>
+  </header>
+  <main>
+    <div class="landing">
+      <div class="skate-scene">
+        <input class="motion-toggle" type="checkbox" id="pause-motion" aria-label="Mettre l’animation en pause">
+        <label class="motion-control" for="pause-motion">
+          <svg class="pause-label" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+          <svg class="play-label" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7Z"/></svg>
+        </label>
+        <svg class="illustration" viewBox="0 0 520 200" role="img" aria-labelledby="skate-title" aria-describedby="skate-description" xmlns="http://www.w3.org/2000/svg">
+          <title id="skate-title">Animation de skateboard pour Skaters, projet de Lucian BLETAN.</title>
+          <desc id="skate-description">Une basket reste sur la planche tandis que l'autre pousse deux fois au sol, puis remonte sur la planche pour la phase de glisse.</desc>
+          <metadata>Skaters. Auteur du projet : Lucian BLETAN.</metadata>
+          <defs>
+            <clipPath id="ground-clip"><rect x="42" y="170" width="436" height="20"/></clipPath>
+            <pattern id="road-texture" width="94.2478" height="20" patternUnits="userSpaceOnUse">
+              <path class="ground-detail" d="M4 5h31m17 9h15m10-9h9"/>
+            </pattern>
+            <!-- Original low-top skate shoe, with the toe at x=0 and the outsole at y=0. -->
+            <g id="sneaker" transform="translate(-58 0)">
+              <path class="shoe-upper" d="M-20-9L-19-25Q-18-32-12-33L-7-32Q-5-26 3-26Q9-26 14-34L20-34Q24-33 29-25L39-17Q44-14 51-14Q58-13 58-7L56-4H-20Z"/>
+              <path class="shoe-opening" d="M-17-28Q-12-31-8-28Q2-21 13-29L9-24Q-2-19-12-24Z"/>
+              <path class="shoe-panel" d="M-18-25Q-10-24-9-17L-8-9H-19M12-28L25-14 37-12M39-17Q35-14 36-8M-5-9Q6-15 17-11"/>
+              <path class="shoe-stripe" d="M-7-18Q1-19 9-12L20-14"/>
+              <path class="eyelets" d="M12-27h1m2 5h1m2 5h1m5-12h1m3 5h1m3 5h1"/>
+              <path class="laces" d="M13-27l11-2M16-22l12-2M19-17l13-2"/>
+              <path class="midsole" d="M-20-9Q-4-7 14-8L42-9Q51-10 58-10L58-5Q57-2 53-2H-17Q-20-2-20-5Z"/>
+              <path class="outsole" d="M-20-5Q-4-3 15-4L58-5L56-1 51 0H-17L-20-1Z"/>
+              <path class="sole-detail" d="M-13-6h10m28-1h20"/>
+            </g>
+            <!-- Opposite side of the pair: same forward direction, distinct medial profile. The toe is the rotation pivot. -->
+            <g id="left-sneaker">
+              <path class="shoe-upper" d="M-78-7L-77-23Q-77-30-71-32Q-67-34-62-29Q-57-23-50-25L-43-33Q-39-36-35-32L-25-20Q-19-14-10-13C-3-12 0-9 0-5Q0-3-5-3H-74Q-78-3-78-7Z"/>
+              <path class="shoe-opening" d="M-75-27Q-70-31-65-27Q-58-20-48-25L-51-21Q-63-18-73-23Z"/>
+              <path class="shoe-panel" d="M-75-23Q-66-22-64-14L-63-8M-49-24Q-43-20-39-14L-35-8M-25-20Q-29-12-19-8M-67-10Q-53-14-40-9"/>
+              <path class="shoe-stripe" d="M-61-17Q-51-18-43-12L-34-14"/>
+              <path class="eyelets" d="M-43-27h1m3 5h1m3 5h1m4-12h1m3 5h1m3 5h1"/>
+              <path class="laces" d="M-42-27l12-2M-38-22l12-2M-34-17l12-2"/>
+              <path class="midsole" d="M-78-8Q-57-6-38-7L-13-8Q-4-9 0-7L0-4Q-1-2-6-2H-74Q-78-2-78-5Z"/>
+              <path class="outsole" d="M-78-4Q-55-3-37-4L-6-4Q-2-4 0-3Q0 0-5 0H-74Q-78 0-78-4Z"/>
+              <path class="sole-detail" d="M-72-6h10m28 0h19"/>
+            </g>
+            <g id="wheel-shape">
+              <circle class="wheel-rim" r="12"/>
+              <path class="wheel-mark" d="M0-8.5A8.5 8.5 0 0 1 8.5 0"/>
+              <path class="wheel-spoke" d="M-7 0h3M0 7V4M4-4l1-1"/>
+              <circle class="wheel-hub" r="2.6"/>
+            </g>
+          </defs>
+          <path class="ground" d="M42 170H478"/>
+          <g clip-path="url(#ground-clip)"><rect class="moving-ground" x="42" y="170" width="2700" height="20" fill="url(#road-texture)"/></g>
+          <g aria-hidden="true">
+            <path class="wind-line wind-one" d="M74 81h65q11 0 17-4"/>
+            <path class="wind-line wind-two" d="M370 88h61q10 0 17-4"/>
+            <path class="wind-line wind-three" d="M55 120h52"/>
+            <path class="wind-line wind-four" d="M407 139h48"/>
+          </g>
+          <g class="pushing-shoe" transform="translate(247 130)"><use href="#left-sneaker"/></g>
+          <g class="board">
+            <path class="truck" d="M185 135v13m-10 0h20m142-13v13m-10 0h20"/>
+            <g transform="translate(185 158)"><g class="wheel"><use href="#wheel-shape"/></g></g>
+            <g transform="translate(337 158)"><g class="wheel"><use href="#wheel-shape"/></g></g>
+            <path class="deck-top" d="M139 119Q152 130 171 130H351Q370 130 383 119L386 122Q374 137 351 137H171Q148 137 136 122Z"/>
+            <path class="deck-edge" d="M142 125Q154 134 171 134H351Q368 134 380 125"/>
+          </g>
+          <g transform="translate(349 130)"><use href="#sneaker"/></g>
+        </svg>
+      </div>
+      <h1>skaters.fr</h1>
+      <p>Le skate, les spots et les sessions entre potes.</p>
+      <a class="demo-link" href="https://gni.github.io/skaters/">Essayer la démo <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+    </div>
+  </main>
+  <footer>
+    <a class="source-link" href="https://github.com/gni/skaters" aria-label="Un projet open source. Voir le code sur GitHub.">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      <span>Un projet open source.</span>
+    </a>
+  </footer>
+  </div>
+</body>
+</html>

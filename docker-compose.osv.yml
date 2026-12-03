@@ -1,0 +1,36 @@
+name: skaters-osv
+
+x-osv-common: &osv-common
+  image: ghcr.io/google/osv-scanner:v2.7.1
+  read_only: true
+  user: "65534:65534"
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+  environment:
+    HOME: /tmp
+    XDG_CACHE_HOME: /tmp/cache
+  restart: "no"
+
+services:
+  osv-frontend:
+    <<: *osv-common
+    volumes:
+      - ./frontend/package-lock.json:/src/frontend/package-lock.json:ro
+    command:
+      - scan
+      - source
+      - --lockfile=/src/frontend/package-lock.json
+      - --format=vertical
+
+  osv-backend:
+    <<: *osv-common
+    volumes:
+      - ./backend/requirements.lock:/src/backend/requirements.lock:ro
+    command:
+      - scan
+      - source
+      - --lockfile=requirements.txt:/src/backend/requirements.lock
+      - --format=vertical

@@ -1,0 +1,15 @@
+{
+  "identifier": "skaters-main",
+  "description": "Restricted communication with the Skaters native session service",
+  "local": true,
+  "windows": ["main"],
+  "permissions": [
+    "allow-skaters-api-request",
+    "allow-skaters-map-tile",
+    "allow-skaters-map-geocode",
+    "allow-skaters-native-ready",
+    "allow-skaters-open-external",
+    "allow-skaters-offline-map-request",
+    "allow-skaters-location-socket-request"
+  ]
+}

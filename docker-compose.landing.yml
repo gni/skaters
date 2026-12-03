@@ -1,0 +1,11 @@
+name: skaters-landing
+
+services:
+  landing:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:${SKATERS_LANDING_PORT:-4175}:80"
+    volumes:
+      - ./landing/index.html:/usr/share/nginx/html/index.html:ro
+      - ./landing/style.css:/usr/share/nginx/html/style.css:ro
+      - ./landing/favicon.svg:/usr/share/nginx/html/favicon.svg:ro

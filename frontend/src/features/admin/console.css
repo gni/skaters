@@ -1,0 +1,11 @@
+@layer components {
+  .ds-admin-layout > .ds-page-header { align-items: center; }
+  .ds-admin-table .ds-admin-action { inline-size: clamp(6.5rem, 22%, 9rem); }
+  .ds-admin-table .ds-btn, .ds-admin-dialog .ds-btn { height: auto; min-block-size: var(--ds-button-size); max-inline-size: 100%; padding-block: .625rem; white-space: normal; overflow-wrap: anywhere; }
+  .ds-admin-coordinates > div { min-inline-size: 0; padding-block: var(--ds-space-2); }
+  .ds-admin-coordinates dd { margin-block-start: .375rem; font-weight: 600; }
+  @media (max-width: 30rem) {
+    .ds-admin-table :is(th, td) { padding-inline: .5rem; }
+    .ds-admin-table .ds-btn { padding-inline: .375rem; }
+  }
+}

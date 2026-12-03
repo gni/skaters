@@ -1,0 +1,41 @@
+# Dependencies and generated build output
+**/node_modules/
+**/dist/
+**/web-assets/
+**/target/
+**/build/
+**/.gradle/
+**/DerivedData/
+**/Pods/
+**/.idea/
+**/xcuserdata/
+*.xcuserstate
+*.tsbuildinfo
+.DS_Store
+
+# Machine-specific configuration
+local.properties
+.env
+.env.*
+!.env.example
+
+# Signing material and private credentials
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+keystore.properties
+
+# Generated application packages
+*.apk
+*.aab
+*.ipa
+*.dmg
+*.msi
+*.AppImage
+*.deb
+*.rpm
