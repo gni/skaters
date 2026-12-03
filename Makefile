@@ -139,7 +139,8 @@ security-compose:
 	$(DEV_COMPOSE) --profile jobs --profile maintenance config --quiet
 
 lint:
-	$(DEV_COMPOSE) exec backend ruff check --fix . && $(DEV_COMPOSE) exec backend ruff format .
+	$(PYTHON) -m ruff check --fix backend
+	$(PYTHON) -m ruff format backend
 
 migrate:
 	@printf '%s' 'Enter migration message: '; \

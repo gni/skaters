@@ -114,6 +114,8 @@ make frontend-build
 make check-architecture
 ```
 
+Backend linting and formatting use `backend/ruff.toml`. Install Ruff in your development Python environment, then run `make lint PYTHON=/path/to/venv/bin/python`. This modifies local backend source files and does not require Docker.
+
 ## Native applications
 
 Capacitor projects target Android and iOS. Tauri targets Windows, macOS and Linux. Native compilation, integration and device acceptance are still pending. See the [native application handover](docs/multiplatform/HANDOVER.md).

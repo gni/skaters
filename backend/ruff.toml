@@ -4,7 +4,7 @@
 
 [lint.per-file-ignores]
 # Keep the ISO country-code table readable instead of generating a huge list literal.
-"backend/app/countries.py" = ["SIM905"]
-"backend/alembic/versions/*.py" = ["I001"]
-"backend/alembic/versions/5b03858e9058_add_emoji_to_profile.py" = ["UP007", "UP035"]
-"backend/alembic/versions/d32f2378c938_fresh_install.py" = ["UP007", "UP035"]
+"app/shared/countries.py" = ["SIM905"]
+"alembic/versions/*.py" = ["I001"]
+"alembic/versions/5b03858e9058_add_emoji_to_profile.py" = ["UP007", "UP035"]
+"alembic/versions/d32f2378c938_fresh_install.py" = ["UP007", "UP035"]
