@@ -12,5 +12,5 @@ services:
     command: ['/bin/sh', '/etc/nginx/skaters-internal-upstream.sh', 'console-backend']
     volumes:
       - ./internal-pki/console-frontend:/run/skaters-internal/client:ro
-      - ./frontend/docker/internal-upstream.conf:/etc/nginx/skaters-internal-upstream.conf:ro
-      - ./frontend/docker/internal-upstream.sh:/etc/nginx/skaters-internal-upstream.sh:ro
+      - ./docker/frontend/internal-upstream.conf:/etc/nginx/skaters-internal-upstream.conf:ro
+      - ./docker/frontend/internal-upstream.sh:/etc/nginx/skaters-internal-upstream.sh:ro

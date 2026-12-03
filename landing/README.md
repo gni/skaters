@@ -11,13 +11,13 @@ The landing page starts in light mode, regardless of the operating system theme.
 From the repository root:
 
 ```sh
-docker compose -f docker-compose.landing.yml up -d
+docker compose --project-directory . -f docker/docker-compose.landing.yml up -d
 ```
 
 Open http://localhost:4175/. To stop the preview:
 
 ```sh
-docker compose -f docker-compose.landing.yml down
+docker compose --project-directory . -f docker/docker-compose.landing.yml down
 ```
 
 Set `SKATERS_LANDING_PORT` to override the local port.

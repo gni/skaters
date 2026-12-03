@@ -22,12 +22,12 @@ From the repository root, generate local development certificates if needed, the
 
 ```sh
 make dev-certs
-docker compose -f docker-compose.demo.yml up --build -d --wait
+docker compose --project-directory . -f docker/docker-compose.demo.yml up --build -d --wait
 ```
 
 Open `https://localhost:4173/skaters/` to test the static demo. The container runs the type checker, builds the demo using the GitHub Pages base path, and serves the resulting static assets over HTTPS. It has an independent Compose project and HTTPS health check. No backend, database or production environment files are required.
 
-The demo reuses `certs/fullchain.pem` and `certs/privkey.pem` through a read-only mount. The optional `make dev-certs` command (or `bash scripts/generate-dev-certs.sh`) generates missing development certificates using OpenSSL without overwriting existing files. The container never generates or modifies certificates. The private key must be readable by the container's node user (UID 1000); when using a different host UID, arrange restricted ownership or read access for that container user rather than making the key publicly readable. Certificates are not copied into the image.
+The demo reuses `.skaters-dev-tls/public/fullchain.pem` and `.skaters-dev-tls/public/privkey.pem` through a read-only mount. The `make dev-certs` command prepares these development certificates without replacing existing files. Set `SKATERS_DEMO_TLS_DIR` to use a separately provisioned certificate directory. The container never generates or modifies certificates. The private key must be readable by the container's node user (UID 1000); when using a different host UID, arrange restricted ownership or read access for that container user rather than making the key publicly readable. Certificates are not copied into the image.
 
 The browser must trust the certificate and the certificate must match the hostname used to open the demo. For an existing self-signed certificate, establish trust through the client operating system or browser before testing GPS. Do not ignore certificate errors. Allow location access in the browser and operating system. If location is denied, unavailable or times out, the demo still uses its existing simulated fallback.
 
@@ -36,17 +36,17 @@ The preview is bound to localhost by default. To test from another device on a t
 To use a different local port:
 
 ```sh
-SKATERS_DEMO_PORT=4174 docker compose -f docker-compose.demo.yml up --build -d --wait
+SKATERS_DEMO_PORT=4174 docker compose --project-directory . -f docker/docker-compose.demo.yml up --build -d --wait
 ```
 
 Inspect logs or stop the demo:
 
 ```sh
-docker compose -f docker-compose.demo.yml logs -f demo
-docker compose -f docker-compose.demo.yml down
+docker compose --project-directory . -f docker/docker-compose.demo.yml logs -f demo
+docker compose --project-directory . -f docker/docker-compose.demo.yml down
 ```
 
-This stack is intended for local manual testing of the static demo. The existing `docker-compose.test.yml` remains separate and runs the application browser test suite.
+This stack is intended for local manual testing of the static demo. The existing `docker/docker-compose.test.yml` remains separate and runs the application browser test suite.
 
 ## Public skatepark dataset
 
@@ -61,7 +61,7 @@ Accounts, crew relationships, favorites, check-ins, ride recordings and meetup a
 From the repository root, using the running development environment:
 
 ```sh
-docker compose --env-file .env.compose.dev -f docker-compose.yml -f docker-compose.dev.yml exec -T backend python - < scripts/export_demo_parks.py > skateparks-export.json.tmp && mv skateparks-export.json.tmp skateparks-export.json
+docker compose --project-directory . --env-file .env.compose.dev -p skaters-dev -f docker/docker-compose.yml -f docker/docker-compose.dev.yml exec -T backend python - < scripts/export_demo_parks.py > skateparks-export.json.tmp && mv skateparks-export.json.tmp skateparks-export.json
 cp skateparks-export.json frontend/src/demo/datasets/skateparks.json
 ```
 

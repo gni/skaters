@@ -4,12 +4,12 @@ services:
   demo:
     build:
       context: ./frontend
-      dockerfile: docker/Dockerfile.demo
+      dockerfile: ../docker/frontend/Dockerfile.demo
     init: true
     environment:
       SKATERS_TLS_DIR: /run/skaters-tls
     volumes:
-      - ./certs:/run/skaters-tls:ro
+      - ${SKATERS_DEMO_TLS_DIR:-./.skaters-dev-tls/public}:/run/skaters-tls:ro
     ports:
       - "${SKATERS_DEMO_BIND_ADDRESS:-127.0.0.1}:${SKATERS_DEMO_PORT:-4173}:4173"
     healthcheck:

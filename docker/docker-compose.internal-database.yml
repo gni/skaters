@@ -13,9 +13,9 @@ services:
         bind:
           create_host_path: false
       - ./internal-pki/db:/run/skaters-db:ro
-      - ./backend/docker/internal-openssl.cnf:/run/skaters-policy/internal-openssl.cnf:ro
-      - ./backend/docker/postgres-private-hba.conf:/run/skaters-policy/postgres-private-hba.conf:ro
-      - ./backend/docker/postgres-private-entrypoint.sh:/run/skaters-policy/postgres-private-entrypoint.sh:ro
+      - ./docker/backend/internal-openssl.cnf:/run/skaters-policy/internal-openssl.cnf:ro
+      - ./docker/backend/postgres-private-hba.conf:/run/skaters-policy/postgres-private-hba.conf:ro
+      - ./docker/backend/postgres-private-entrypoint.sh:/run/skaters-policy/postgres-private-entrypoint.sh:ro
     healthcheck:
       test: ['CMD', 'pg_isready', '-U', 'postgres', '-d', 'skaters']
 

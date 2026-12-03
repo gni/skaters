@@ -20,8 +20,8 @@ trap 'exit 143' TERM
 
 usage() {
     printf '%s\n' \
-        'Usage: bash backend/docker/postgres-backup.sh backup PQ_RECIPIENT_FILE OUTPUT.dump.age' \
-        '       bash backend/docker/postgres-backup.sh restore-check IDENTITY_FILE INPUT.dump.age' \
+        'Usage: bash docker/backend/postgres-backup.sh backup PQ_RECIPIENT_FILE OUTPUT.dump.age' \
+        '       bash docker/backend/postgres-backup.sh restore-check IDENTITY_FILE INPUT.dump.age' \
         'New backups require age 1.3 or newer and native age1pq1 hybrid recipients.' >&2
     exit 2
 }
@@ -44,7 +44,7 @@ case "$1" in
         root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
         backup_file=$(mktemp -- "$(dirname -- "$3")/.skaters-backup.XXXXXX")
         docker compose --project-directory "$root" --env-file "${SKATERS_BACKUP_ENV_FILE:-$root/.env.compose.prod}" \
-            -f "$root/docker-compose.yml" exec -T -u postgres db \
+            -f "$root/docker/docker-compose.yml" exec -T -u postgres db \
             pg_dump --no-password --username=postgres --dbname=skaters --format=custom --no-owner --no-acl \
             | age --encrypt --recipients-file "$2" > "$backup_file"
         test -s "$backup_file"

@@ -3,7 +3,7 @@ set -euo pipefail
 umask 077
 
 usage() {
-    printf '%s\n' 'Usage: bash backend/docker/postgres-staging-export.sh IDENTITY_FILE INPUT.dump.age RECIPIENT_FILE OUTPUT.dump.age' >&2
+    printf '%s\n' 'Usage: bash docker/backend/postgres-staging-export.sh IDENTITY_FILE INPUT.dump.age RECIPIENT_FILE OUTPUT.dump.age' >&2
     exit 2
 }
 

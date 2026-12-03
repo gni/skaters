@@ -17,10 +17,10 @@ Separate CA trust domains are used for public API ingress, private console ingre
 Generate CAs on a trusted offline machine. Keep encrypted CA private keys offline, not in the repository or containers. Use a separate output directory for each CA and role. The following illustrates the public API domain:
 
 ```sh
-bash backend/docker/internal-pki.sh init public-api /offline/public-api-ca
-bash backend/docker/internal-pki.sh issue /offline/public-api-ca backend internal-pki/backend
-bash backend/docker/internal-pki.sh issue /offline/public-api-ca frontend internal-pki/frontend
-bash backend/docker/internal-pki.sh issue /offline/public-api-ca backend-probe internal-pki/backend-probe
+bash docker/backend/internal-pki.sh init public-api /offline/public-api-ca
+bash docker/backend/internal-pki.sh issue /offline/public-api-ca backend internal-pki/backend
+bash docker/backend/internal-pki.sh issue /offline/public-api-ca frontend internal-pki/frontend
+bash docker/backend/internal-pki.sh issue /offline/public-api-ca backend-probe internal-pki/backend-probe
 ```
 
 Repeat with domain `console-api` and roles `console-backend`, `console-frontend`, `console-probe`; domain `database` and roles `db`, `db-runtime`, `db-migrate`; domain `redis` and roles `redis`, `redis-runtime`, `redis-probe`. Create parent directories securely before issuing. Transfer only the issued leaf identity files and CA public certificate over a protected channel. Never transfer CA signing keys to service hosts. Leaf certificates expire after 90 days. Issue replacements to a new directory, verify the key pair, trust chain and role, then replace the appropriate mounted files and recreate the affected services in a coordinated maintenance window. Restart all consumers on key changes; do not assume hot reload. Rotation is an operator procedure, not an unattended CA service. Immediate revocation/CRL automation is not implemented. If a leaf is compromised, isolate it and replace the affected trust domain if needed; do not wait for expiry.
@@ -41,16 +41,16 @@ Issued leaf directories initially have owner-only permissions. Set ownership to 
 Keep the original production environment file. Use the following overlays together for a complete private public-API deployment candidate:
 
 ```sh
-bash backend/docker/check-private-deployment.sh
+bash docker/backend/check-private-deployment.sh
 ```
 
 The preflight checks encrypted volume mappings, certificate validity and key matching, required ride encryption mode and Compose syntax. It does not start services or establish cryptographic acceptance. Set `SKATERS_PRIVATE_ENV_FILE` if your production Compose environment file differs from `.env.compose.prod`. Add `--console` to the preflight when deploying the private console.
 
-Production Compose file order: `docker-compose.yml`, `docker-compose.internal-api.yml`, `docker-compose.internal-database.yml`, `docker-compose.internal-redis.yml`, `docker-compose.encrypted-storage.yml`, `docker-compose.encrypted-rides.yml`. For the console append `docker-compose.console.yml`, `docker-compose.internal-console.yml`, `docker-compose.internal-database-console.yml`, `docker-compose.internal-redis-console.yml`, `docker-compose.encrypted-rides-console.yml`. Use the same complete overlay list for subsequent operations and backup orchestration; do not inadvertently recreate a service using the original plaintext configuration. Do not combine with development overlays. Original named volumes are not removed by these files. Never use destructive volume cleanup as a migration method.
+Run Docker Compose from the repository root with `--project-directory .`. Production Compose file order: `docker/docker-compose.yml`, `docker/docker-compose.internal-api.yml`, `docker/docker-compose.internal-database.yml`, `docker/docker-compose.internal-redis.yml`, `docker/docker-compose.encrypted-storage.yml`, `docker/docker-compose.encrypted-rides.yml`. For the console append `docker/docker-compose.console.yml`, `docker/docker-compose.internal-console.yml`, `docker/docker-compose.internal-database-console.yml`, `docker/docker-compose.internal-redis-console.yml`, `docker/docker-compose.encrypted-rides-console.yml`. Use the same complete overlay list for subsequent operations and backup orchestration; do not inadvertently recreate a service using the original plaintext configuration. Do not combine with development overlays. Original named volumes are not removed by these files. Never use destructive volume cleanup as a migration method.
 
 ## Mandatory live acceptance
 
-The API listener must refuse to start if the strict SSLContext is unavailable. The health probe checks the actual hybrid group and ML-DSA signatures. Run `backend/docker/internal-api-acceptance.sh` from the appropriate private network against the backend and console with their respective client credentials. Verify the proxied HTTPS endpoints and live WebSockets separately; a direct API probe does not test Nginx.
+The API listener must refuse to start if the strict SSLContext is unavailable. The health probe checks the actual hybrid group and ML-DSA signatures. Run `docker/backend/internal-api-acceptance.sh` from the appropriate private network against the backend and console with their respective client credentials. Verify the proxied HTTPS endpoints and live WebSockets separately; a direct API probe does not test Nginx.
 
 From an authorized staging container on each relevant network, use the actual client libraries and certificates to verify the PostgreSQL and Redis handshakes. Use `openssl s_client -starttls postgres` for PostgreSQL and a direct TLS connection for Redis, with `-groups X25519MLKEM768 -sigalgs mldsa65 -verify_hostname db` or `redis`, the service's CA and authorized client certificate. Require the negotiated hybrid group, ML-DSA-65 signature, TLS 1.3 and successful certificate verification. Check negative cases using a classical-only group, no client certificate, an unrelated trust-domain certificate and an unencrypted connection. Require actual application queries to work as well: successful `pg_isready` alone is not proof of client authentication. Inspect the active configuration and library versions. Repeat after any TLS dependency upgrade or CA rotation.
 

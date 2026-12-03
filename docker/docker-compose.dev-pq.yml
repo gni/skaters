@@ -14,11 +14,11 @@ services:
     volumes: !override
       - postgres_data:/var/lib/postgresql
       - ./.skaters-dev-pq/db:/run/skaters-dev-db:ro
-      - ./backend/docker/postgres-init.sql:/docker-entrypoint-initdb.d/10-app-role.sql:ro
-      - ./backend/docker/postgres-dev-runtime.sql:/run/skaters-policy/postgres-dev-runtime.sql:ro
-      - ./backend/docker/internal-openssl.cnf:/run/skaters-policy/internal-openssl.cnf:ro
-      - ./backend/docker/postgres-private-hba.conf:/run/skaters-policy/postgres-private-hba.conf:ro
-      - ./backend/docker/dev-pq-postgres.sh:/run/skaters-policy/dev-pq-postgres.sh:ro
+      - ./docker/backend/postgres-init.sql:/docker-entrypoint-initdb.d/10-app-role.sql:ro
+      - ./docker/backend/postgres-dev-runtime.sql:/run/skaters-policy/postgres-dev-runtime.sql:ro
+      - ./docker/backend/internal-openssl.cnf:/run/skaters-policy/internal-openssl.cnf:ro
+      - ./docker/backend/postgres-private-hba.conf:/run/skaters-policy/postgres-private-hba.conf:ro
+      - ./docker/backend/dev-pq-postgres.sh:/run/skaters-policy/dev-pq-postgres.sh:ro
     healthcheck:
       # The image's initialization server listens on Unix sockets only.
       test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'skaters']
@@ -30,8 +30,8 @@ services:
     volumes:
       - ./.skaters-dev-pq/redis:/run/skaters-redis:ro
       - ./.skaters-dev-pq/redis-probe:/run/skaters-redis-probe:ro
-      - ./backend/docker/internal-openssl.cnf:/run/skaters-policy/internal-openssl.cnf:ro
-      - ./backend/docker/redis-private.sh:/run/skaters-policy/redis-private.sh:ro
+      - ./docker/backend/internal-openssl.cnf:/run/skaters-policy/internal-openssl.cnf:ro
+      - ./docker/backend/redis-private.sh:/run/skaters-policy/redis-private.sh:ro
     healthcheck:
       test: ['CMD-SHELL', 'REDISCLI_AUTH=$$SKATERS_REDIS_PASSWORD redis-cli --tls --sni redis --cacert /run/skaters-redis-probe/ca.crt --cert /run/skaters-redis-probe/tls.crt --key /run/skaters-redis-probe/tls.key --tls-groups X25519MLKEM768 -h redis ping | grep -qx PONG']
   backend:
@@ -66,7 +66,7 @@ services:
       - ./.skaters-dev-pq/db-runtime:/run/skaters-dev-db-client:ro
       - ./.skaters-dev-pq/redis-runtime:/run/skaters-redis-client:ro
       - ./.skaters-dev-pq/ride-data-key:/run/skaters-ride-key:ro
-      - ./backend/docker/dev-pq-app.sh:/run/skaters-policy/dev-pq-app.sh:ro
+      - ./docker/backend/dev-pq-app.sh:/run/skaters-policy/dev-pq-app.sh:ro
       - ./.skaters-dev-pq/backend:/run/skaters-internal/server:ro
       - ./.skaters-dev-pq/backend-probe:/run/skaters-internal/probe:ro
     healthcheck:
@@ -86,7 +86,7 @@ services:
     command: ['/bin/sh', '/run/skaters-policy/dev-pq-app.sh', 'alembic', 'upgrade', 'head']
     volumes:
       - ./.skaters-dev-pq/db-migrate:/run/skaters-dev-db-client:ro
-      - ./backend/docker/dev-pq-app.sh:/run/skaters-policy/dev-pq-app.sh:ro
+      - ./docker/backend/dev-pq-app.sh:/run/skaters-policy/dev-pq-app.sh:ro
   worker:
     env_file: !override
       - ./.skaters-dev-pq/backend.env
@@ -96,7 +96,7 @@ services:
       - ./.skaters-dev-pq/db-runtime:/run/skaters-dev-db-client:ro
       - ./.skaters-dev-pq/redis-runtime:/run/skaters-redis-client:ro
       - ./.skaters-dev-pq/ride-data-key:/run/skaters-ride-key:ro
-      - ./backend/docker/dev-pq-app.sh:/run/skaters-policy/dev-pq-app.sh:ro
+      - ./docker/backend/dev-pq-app.sh:/run/skaters-policy/dev-pq-app.sh:ro
     command: ['/bin/sh', '/run/skaters-policy/dev-pq-app.sh', 'python', '-m', 'app.worker']
   frontend:
     ports: !override
@@ -107,8 +107,8 @@ services:
     volumes: !override
       - ./.skaters-dev-pq/public:/run/skaters-tls:ro
       - ./.skaters-dev-pq/frontend:/run/skaters-internal/client:ro
-      - ./frontend/docker/internal-upstream.conf:/etc/nginx/skaters-internal-upstream.conf:ro
-      - ./frontend/docker/internal-upstream.sh:/etc/nginx/skaters-internal-upstream.sh:ro
+      - ./docker/frontend/internal-upstream.conf:/etc/nginx/skaters-internal-upstream.conf:ro
+      - ./docker/frontend/internal-upstream.sh:/etc/nginx/skaters-internal-upstream.sh:ro
     command: ['/bin/sh', '/etc/nginx/skaters-internal-upstream.sh', 'backend']
 networks:
   default:

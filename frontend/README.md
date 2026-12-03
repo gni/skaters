@@ -16,7 +16,7 @@ Open `http://localhost:3000`. If the backend runs at a different address, set `A
 
 ## Docker with HTTPS
 
-From the repository root, create `backend/.env` from `backend/.env.example` if it does not already exist. Set `SECRET_KEY` to a random value generated with `openssl rand -hex 32`. The development stack uses PostgreSQL and reads its database passwords from `.env.compose.dev`.
+From the repository root, configure `backend/.env.dev` and `.env.compose.dev` as described in the root README. The development stack uses PostgreSQL and separate development credentials.
 
 From the repository root, generate local development certificates if they are missing:
 
@@ -24,7 +24,7 @@ From the repository root, generate local development certificates if they are mi
 make dev-certs
 ```
 
-Without Make, run `bash scripts/generate-dev-certs.sh` directly. The script uses Bash and OpenSSL to generate a 365-day self-signed certificate for `localhost`, `127.0.0.1` and `::1`. It saves the certificate and matching private key at `certs/fullchain.pem` and `certs/privkey.pem`, respectively, and never overwrites existing files.
+The Docker OpenSSL helper creates or validates the isolated certificate in `.skaters-dev-tls/public/`. Existing certificates are retained unless explicitly renewed with `make dev-certs-renew`.
 
 Both files must be readable by the service that uses them. Keep the private key restricted to the required user. Establish trust in the certificate on the client before using HTTPS or browser geolocation. For other hostnames or LAN addresses, provide an appropriate certificate. Production requires its own trusted TLS certificate; generation is never triggered automatically by starting either stack.
 
@@ -33,22 +33,22 @@ Both files must be readable by the service that uses them. Keep the private key 
 After configuring the development environment files as described in the root README, run from the repository root:
 
 ```sh
-bash scripts/generate-dev-certs.sh && \
-  docker compose --env-file .env.compose.dev -f docker-compose.yml -f docker-compose.dev.yml up --build
+make dev-certs && \
+  docker compose --project-directory . --env-file .env.compose.dev -p skaters-dev -f docker/docker-compose.yml -f docker/docker-compose.dev.yml up --build
 ```
 
-Bash and OpenSSL on the host are sufficient to generate missing certificates. Existing certificates are retained. The `&&` prevents Docker from starting if certificate preparation fails.
+The certificate helper uses Docker and Python 3. The `&&` prevents the stack from starting if certificate preparation fails.
 
 Alternatively, use Make:
 
 ```sh
-make dev-certs && make dev
+make dev
 ```
 
 Open `https://localhost:3000` after establishing certificate trust. To stop the development stack without deleting the database volume:
 
 ```sh
-docker compose --env-file .env.compose.dev -f docker-compose.yml -f docker-compose.dev.yml down
+docker compose --project-directory . --env-file .env.compose.dev -p skaters-dev -f docker/docker-compose.yml -f docker/docker-compose.dev.yml down
 ```
 
 Or run `make down`.

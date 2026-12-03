@@ -27,7 +27,8 @@ trap 'rm -f -- "$tmp"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-if ! docker compose "$@" exec -T -u postgres db pg_dump --format=custom --username=postgres --dbname=skaters \
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+if ! COMPOSE_FILE="${COMPOSE_FILE:-$root/docker/docker-compose.yml}" docker compose --project-directory "$root" "$@" exec -T -u postgres db pg_dump --format=custom --username=postgres --dbname=skaters \
   | age --encrypt --recipient "$AGE_RECIPIENT" --output "$tmp"; then
   printf '%s\n' 'Backup failed; no final backup was published.' >&2
   exit 1

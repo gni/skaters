@@ -7,7 +7,7 @@ services:
         max-file: "3"
     build:
       context: ./backend
-      dockerfile: docker/Dockerfile
+      dockerfile: ../docker/backend/Dockerfile
     user: app
     read_only: true
     cap_drop: [ALL]
@@ -64,7 +64,9 @@ services:
   console-frontend:
     build:
       context: ./frontend
-      dockerfile: docker/Dockerfile.console
+      dockerfile: ../docker/frontend/Dockerfile.console
+      additional_contexts:
+        nginx_config: ./docker/frontend
     security_opt:
       - no-new-privileges:true
     ports:

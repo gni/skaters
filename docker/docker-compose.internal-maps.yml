@@ -11,5 +11,5 @@ services:
     command: ['/bin/sh', '/etc/nginx/skaters-maps-private.sh']
     volumes:
       - ./internal-pki/maps-frontend:/run/skaters-map-client:ro
-      - ./frontend/docker/maps-private.sh:/etc/nginx/skaters-maps-private.sh:ro
-      - ./frontend/docker/maps-private-tls.conf:/etc/nginx/skaters-map-tls.conf:ro
+      - ./docker/frontend/maps-private.sh:/etc/nginx/skaters-maps-private.sh:ro
+      - ./docker/frontend/maps-private-tls.conf:/etc/nginx/skaters-map-tls.conf:ro

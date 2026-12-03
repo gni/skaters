@@ -5,17 +5,20 @@ COMPOSE ?= docker compose
 DEV_ENV ?= .env.compose.dev
 PROD_ENV ?= .env.compose.prod
 PYTHON ?= python3
-DEV_COMPOSE = $(COMPOSE) --env-file "$(DEV_ENV)" -p skaters-dev -f docker-compose.yml -f docker-compose.dev.yml
-PROD_COMPOSE = $(COMPOSE) --env-file "$(PROD_ENV)" -f docker-compose.yml
-PQ_DEV_COMPOSE = $(PYTHON) backend/docker/dev-pq-compose.py $(COMPOSE) --env-file .skaters-dev-pq/compose.env -p skaters-dev-pq -f docker-compose.yml -f docker-compose.dev-pq.yml
+DOCKER_DIR := docker
+COMPOSE_ROOT = $(COMPOSE) --project-directory .
+COMPOSE_BASE = -f $(DOCKER_DIR)/docker-compose.yml
+DEV_COMPOSE = $(COMPOSE_ROOT) --env-file "$(DEV_ENV)" -p skaters-dev $(COMPOSE_BASE) -f $(DOCKER_DIR)/docker-compose.dev.yml
+PROD_COMPOSE = $(COMPOSE_ROOT) --env-file "$(PROD_ENV)" $(COMPOSE_BASE)
+PQ_DEV_COMPOSE = $(PYTHON) $(DOCKER_DIR)/backend/dev-pq-compose.py $(COMPOSE_ROOT) --env-file .skaters-dev-pq/compose.env -p skaters-dev-pq $(COMPOSE_BASE) -f $(DOCKER_DIR)/docker-compose.dev-pq.yml
 
 .PHONY: dev-pq-init dev-pq dev-pq-down dev-pq-logs pq-check dev-pq-certs-renew dev-certs-renew
 dev-pq-init:
-	$(PYTHON) backend/docker/dev-pq-init.py
+	$(PYTHON) $(DOCKER_DIR)/backend/dev-pq-init.py
 
 dev-pq-certs-renew:
 	$(MAKE) dev-pq-down
-	$(PYTHON) backend/docker/dev-pq-init.py --renew
+	$(PYTHON) $(DOCKER_DIR)/backend/dev-pq-init.py --renew
 
 dev-pq: dev-pq-init
 	$(PQ_DEV_COMPOSE) config --quiet
@@ -25,7 +28,7 @@ dev-pq: dev-pq-init
 	$(PQ_DEV_COMPOSE) exec -T -u postgres db psql -X -U postgres -d skaters --set=ON_ERROR_STOP=1 --file=/run/skaters-policy/postgres-dev-runtime.sql
 	$(PQ_DEV_COMPOSE) up -d --no-deps --wait backend
 	$(PQ_DEV_COMPOSE) up -d --no-deps --wait frontend
-	$(PYTHON) backend/docker/dev-pq-check-public.py
+	$(PYTHON) $(DOCKER_DIR)/backend/dev-pq-check-public.py
 	@printf '\n%s\n' 'PQ development stack is ready: https://localhost:3443' 'Logs: make dev-pq-logs' 'Stop: make dev-pq-down'
 
 dev-pq-down:
@@ -39,7 +42,7 @@ pq-check:
 	$(PQ_DEV_COMPOSE) exec -T backend python -m app.dev_pq_check
 	@groups=$$($(PQ_DEV_COMPOSE) exec -T -u postgres db psql -X -U postgres -d skaters --set=ON_ERROR_STOP=1 --tuples-only --no-align --command='SHOW ssl_groups') && test "$$groups" = 'X25519MLKEM768' || { printf '%s\n' 'Database hybrid group policy not established' >&2; exit 1; }
 	@printf '%s\n' 'Database hybrid group policy verified: X25519MLKEM768'
-	$(PYTHON) backend/docker/dev-pq-check-public.py
+	$(PYTHON) $(DOCKER_DIR)/backend/dev-pq-check-public.py
 
 all: up
 
@@ -65,11 +68,11 @@ prod-logs:
 	$(PROD_COMPOSE) logs -f
 
 dev-certs:
-	$(PYTHON) backend/docker/dev-certs.py
+	$(PYTHON) $(DOCKER_DIR)/backend/dev-certs.py
 
 dev-certs-renew:
 	$(MAKE) down
-	$(PYTHON) backend/docker/dev-certs.py --renew
+	$(PYTHON) $(DOCKER_DIR)/backend/dev-certs.py --renew
 
 check-tls:
 	@for file in certs/fullchain.pem certs/privkey.pem; do \
@@ -127,8 +130,8 @@ security-ci:
 
 security-osv:
 	@status=0; \
-	$(COMPOSE) -f docker-compose.osv.yml run --rm osv-frontend || status=1; \
-	$(COMPOSE) -f docker-compose.osv.yml run --rm osv-backend || status=1; \
+	$(COMPOSE_ROOT) -f $(DOCKER_DIR)/docker-compose.osv.yml run --rm osv-frontend || status=1; \
+	$(COMPOSE_ROOT) -f $(DOCKER_DIR)/docker-compose.osv.yml run --rm osv-backend || status=1; \
 	exit $$status
 
 security-compose:

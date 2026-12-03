@@ -4,8 +4,8 @@ umask 077
 
 usage() {
     printf '%s\n' \
-        'Usage: bash backend/docker/internal-pki.sh init DOMAIN CA_DIRECTORY' \
-        '       bash backend/docker/internal-pki.sh issue CA_DIRECTORY ROLE OUTPUT_DIRECTORY' \
+        'Usage: bash docker/backend/internal-pki.sh init DOMAIN CA_DIRECTORY' \
+        '       bash docker/backend/internal-pki.sh issue CA_DIRECTORY ROLE OUTPUT_DIRECTORY' \
         'Domains: public-api, console-api, database, redis, maps' \
         'Roles: backend, frontend, backend-probe, console-backend, console-frontend, console-probe, db, db-runtime, db-migrate, redis, redis-runtime, redis-probe' >&2
     exit 2

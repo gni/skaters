@@ -19,8 +19,8 @@ A failed scan causes the CI job to fail. Inspect the reported vulnerability and 
 ## Scan individual projects
 
 ```sh
-docker compose -f docker-compose.osv.yml run --rm osv-frontend
-docker compose -f docker-compose.osv.yml run --rm osv-backend
+docker compose --project-directory . -f docker/docker-compose.osv.yml run --rm osv-frontend
+docker compose --project-directory . -f docker/docker-compose.osv.yml run --rm osv-backend
 ```
 
 The frontend scan reads `frontend/package-lock.json`. The backend scan reads `backend/requirements.lock` using the requirements.txt parser.

@@ -1,6 +1,6 @@
 # Self-hosted map services
 
-Skaters supports an optional local map deployment through `docker-compose.maps.yml`. The existing Nginx frontend remains the only public reverse proxy.
+Skaters supports an optional local map deployment through `docker/docker-compose.maps.yml`. The existing Nginx frontend remains the only public reverse proxy.
 
 ## Required local services
 

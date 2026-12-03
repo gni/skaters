@@ -11,7 +11,7 @@ services:
       PGPASSWORD: "${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD}"
       POSTGRES_RUNTIME_PASSWORD: "${POSTGRES_RUNTIME_PASSWORD:?Set POSTGRES_RUNTIME_PASSWORD}"
     volumes:
-      - ./backend/docker/postgres-dev-runtime.sql:/run/skaters/runtime.sql:ro
+      - ./docker/backend/postgres-dev-runtime.sql:/run/skaters/runtime.sql:ro
     networks:
       - database
     depends_on:

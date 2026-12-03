@@ -13,7 +13,7 @@ services:
       POSTGRES_HOST_AUTH_METHOD: scram-sha-256
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./backend/docker/postgres-init.sql:/docker-entrypoint-initdb.d/10-app-role.sql:ro
+      - ./docker/backend/postgres-init.sql:/docker-entrypoint-initdb.d/10-app-role.sql:ro
     networks:
       - database
     healthcheck:
@@ -69,7 +69,7 @@ services:
       - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
     build: &skaters_backend_build
       context: ./backend
-      dockerfile: docker/Dockerfile
+      dockerfile: ../docker/backend/Dockerfile
     security_opt: &skaters_backend_security
       - no-new-privileges:true
     env_file: &skaters_backend_env_files
@@ -173,7 +173,9 @@ services:
   frontend:
     build:
       context: ./frontend
-      dockerfile: docker/Dockerfile
+      dockerfile: ../docker/frontend/Dockerfile
+      additional_contexts:
+        nginx_config: ./docker/frontend
       args:
         VITE_OPEN_METEO_ENABLED: "${VITE_OPEN_METEO_ENABLED:-false}"
         VITE_OPEN_METEO_AIR_QUALITY_ENABLED: "${VITE_OPEN_METEO_AIR_QUALITY_ENABLED:-true}"

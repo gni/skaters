@@ -95,7 +95,10 @@ skaters/
   scripts/
     sync-api-types.sh
   Makefile
-  docker-compose.yml
+  docker/
+    docker-compose.yml
+    backend/
+    frontend/
 ```
 
 The tree describes the target, not a claim that all listed files already exist. Create a package only when it contains working code. Add a storage port and local disk adapter when a file-storage use case exists. Keep the existing Alembic directory and Docker entrypoints during migration rather than renaming them for cosmetic consistency.
